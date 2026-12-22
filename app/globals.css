@@ -1,26 +1,278 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   1. Primitive Palette & Semantic Design Tokens
+      Bold Fashion Editorial × Contemporary Streetwear × Soft Grainy Colour
+   ========================================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Core approved brand identity */
+  --palette-butter: #f7d3b0;
+  --palette-raspberry: #cf386d;
+  --palette-eggplant: #3d1c4f;
+  --palette-cream: #fff5e9;
+  --palette-rose: #e9a2b5;
+  --palette-espresso: #282027;
+
+  /* Derived contrast-verified helpers */
+  --palette-raspberry-deep: #b62a5b;
+  --palette-espresso-muted: #594d56;
+  --palette-border-subtle: rgba(40, 32, 39, 0.14);
+  --palette-border-strong: rgba(40, 32, 39, 0.34);
+  --palette-border-eggplant: rgba(255, 245, 233, 0.22);
+  --palette-border-eggplant-strong: rgba(255, 245, 233, 0.44);
+  --palette-scrim: rgba(40, 32, 39, 0.68);
+
+  /* Semantic surfaces */
+  --bg-canvas: var(--palette-cream);
+  --bg-surface: #fffbf5;
+  --bg-surface-warm: var(--palette-butter);
+  --bg-surface-rose: var(--palette-rose);
+  --bg-inverse: var(--palette-eggplant);
+  --bg-overlay: var(--palette-scrim);
+
+  /* Semantic ink */
+  --text-primary: var(--palette-espresso);
+  --text-secondary: var(--palette-espresso-muted);
+  --text-inverse: var(--palette-cream);
+  --text-accent: var(--palette-raspberry);
+  --text-accent-safe: var(--palette-raspberry-deep);
+
+  /* Verified WCAG 2.1 contrast reference:
+     - Espresso (#282027) on Cream (#FFF5E9): 14.70:1 (AAA)
+     - Eggplant (#3D1C4F) on Cream (#FFF5E9): 13.19:1 (AAA)
+     - Espresso (#282027) on Butter (#F7D3B0): 11.24:1 (AAA)
+     - Eggplant (#3D1C4F) on Butter (#F7D3B0): 10.08:1 (AAA)
+     - Raspberry (#CF386D) on Butter (#F7D3B0): 3.36:1 (AA Large Display only)
+     - White (#FFFFFF) on Raspberry (#CF386D): 4.73:1 (AA)
+     - Cream (#FFF5E9) on Eggplant (#3D1C4F): 13.19:1 (AAA)
+     - Butter (#F7D3B0) on Eggplant (#3D1C4F): 10.08:1 (AAA)
+     - Muted Rose (#E9A2B5) on Eggplant (#3D1C4F): 6.97:1 (AAA)
+     - Espresso (#282027) on Muted Rose (#E9A2B5): 7.77:1 (AAA)
+     - Avoid Cream text on Muted Rose (1.89:1). */
+  --action-primary: var(--palette-raspberry);
+  --action-primary-ink: #ffffff;
+  --border-subtle: var(--palette-border-subtle);
+  --border-strong: var(--palette-border-strong);
+
+  /* Interactive focus & text selection */
+  --focus-ring: var(--palette-raspberry-deep);
+  --focus-ring-offset: 2px;
+  --selection-bg: var(--palette-raspberry);
+  --selection-ink: #ffffff;
+
+  /* Core layout & shape tokens */
+  --layout-max-width: 1440px;
+  --shape-radius-card: 6px;
+  --shape-radius-control: 2px;
 }
+
+/* ==========================================================================
+   2. Tailwind CSS v4 Theme Mapping (@theme inline)
+   ========================================================================== */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-inverse: var(--bg-inverse);
+  --color-overlay: var(--bg-overlay);
+
+  /* Butter × Raspberry × Eggplant Brand Tokens */
+  --color-butter: var(--palette-butter);
+  --color-raspberry: var(--palette-raspberry);
+  --color-raspberry-deep: var(--palette-raspberry-deep);
+  --color-eggplant: var(--palette-eggplant);
+  --color-cream: var(--palette-cream);
+  --color-rose: var(--palette-rose);
+  --color-espresso: var(--palette-espresso);
+
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-ink-inverse: var(--text-inverse);
+  --color-accent: var(--action-primary);
+  --color-accent-ink: var(--action-primary-ink);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-border-eggplant: var(--palette-border-eggplant);
+  --color-border-eggplant-strong: var(--palette-border-eggplant-strong);
+  --color-focus-ring: var(--focus-ring);
+
+  --font-poster: var(--font-poster-display), "Arial Black", sans-serif;
+  --font-display: var(--font-editorial-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-ui-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --container-content: var(--layout-max-width);
+  --radius-card: var(--shape-radius-card);
+  --radius-control: var(--shape-radius-control);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ==========================================================================
+   3. Base Document Foundation
+   ========================================================================== */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ==========================================================================
+   4. Atmospheric Minimal Grainy-Gradient Surfaces
+   (Lightweight CSS gradients + subtle SVG noise — never over product photos)
+   ========================================================================== */
+
+.surface-grainy-hero {
+  position: relative;
+  background-color: var(--palette-butter);
+  background-image:
+    radial-gradient(ellipse 68% 58% at 18% 18%, rgba(255, 245, 233, 0.72), transparent 70%),
+    radial-gradient(ellipse 52% 48% at 86% 24%, rgba(207, 56, 109, 0.14), transparent 68%),
+    radial-gradient(ellipse 55% 42% at 72% 95%, rgba(61, 28, 79, 0.1), transparent 72%),
+    linear-gradient(180deg, var(--palette-butter) 0%, #fae3ca 62%, var(--palette-cream) 100%);
+}
+
+.surface-grainy-hero::after,
+.surface-grainy-eggplant::after,
+.surface-grainy-butter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+.surface-grainy-hero::after {
+  opacity: 0.055;
+}
+
+.surface-grainy-eggplant {
+  position: relative;
+  background-color: var(--palette-eggplant);
+  background-image:
+    radial-gradient(ellipse 58% 55% at 82% 20%, rgba(207, 56, 109, 0.24), transparent 72%),
+    radial-gradient(ellipse 46% 42% at 12% 88%, rgba(247, 211, 176, 0.1), transparent 70%);
+}
+
+.surface-grainy-eggplant::after {
+  opacity: 0.045;
+}
+
+.surface-grainy-butter {
+  position: relative;
+  background-color: var(--palette-butter);
+  background-image:
+    linear-gradient(90deg, rgba(255, 245, 233, 0.52) 0%, rgba(247, 211, 176, 0.85) 55%, rgba(233, 162, 181, 0.32) 100%);
+}
+
+.surface-grainy-butter::after {
+  opacity: 0.04;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   5. Restrained Editorial Motion Utilities
+   ========================================================================== */
+
+@keyframes stylelab-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes stylelab-media-reveal {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.editorial-reveal {
+  animation: stylelab-fade-up 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.editorial-reveal-delay-1 {
+  animation-delay: 80ms;
+}
+
+.editorial-reveal-delay-2 {
+  animation-delay: 160ms;
+}
+
+.editorial-media-reveal {
+  animation: stylelab-media-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ==========================================================================
+   6. Reduced-Motion Baseline
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
