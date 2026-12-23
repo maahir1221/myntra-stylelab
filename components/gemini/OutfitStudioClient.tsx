@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { FashionMannequin3D } from "@/components/studio/FashionMannequin3D";
 import { createOutfit, isUuid } from "@/lib/gemini/api-client";
 import {
   addDemoCartEntry,
@@ -505,6 +506,40 @@ export function OutfitStudioClient() {
           </div>
         </aside>
       </div>
+
+      {/* Interactive 3D Fashion Showroom Mannequin (placed below Drop/Click builder) */}
+      <section className="space-y-3 pt-2">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-myntra">
+              3D Showroom Stage
+            </p>
+            <h2 className="mt-0.5 font-serif text-2xl font-medium text-obsidian sm:text-3xl">
+              Full-Body Mannequin Preview
+            </h2>
+          </div>
+          <p className="text-xs text-warmgray">
+            Temporary porcelain figure with 2D garment strip until compatible 3D garment meshes are added
+          </p>
+        </div>
+        <FashionMannequin3D
+          equippedItems={selectedItems.map((entry) => ({
+            slot: entry.key,
+            title: entry.product.name,
+            imageUrl: entry.product.image,
+            colorHex:
+              entry.key === "top"
+                ? "#334257"
+                : entry.key === "layer"
+                  ? "#2B292D"
+                  : entry.key === "bottom"
+                    ? "#44474D"
+                    : entry.key === "footwear"
+                      ? "#F1EFEA"
+                      : undefined,
+          }))}
+        />
+      </section>
     </div>
   );
 }

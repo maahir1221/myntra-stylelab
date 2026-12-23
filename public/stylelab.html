@@ -535,62 +535,6 @@
         </div>
       </div>
 
-      <!-- 360° INTERACTIVE 3D MANNEQUIN STUDIO (LIVE SELECTED OUTFIT PREVIEW) -->
-      <div class="rounded-3xl bg-obsidian text-white border border-white/10 overflow-hidden shadow-xl">
-        <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <!-- Left 3D WebGL Orbit Canvas -->
-          <div class="lg:col-span-8 relative min-h-[430px] sm:min-h-[480px] bg-[radial-gradient(ellipse_at_center,#3B3139_0%,#1C161B_70%,#120E12_100%)] overflow-hidden">
-            <!-- Subtle Boutique Backdrop Word -->
-            <div class="absolute inset-x-0 top-10 text-center pointer-events-none select-none">
-              <div class="font-display text-4xl sm:text-6xl tracking-[0.22em] text-white/[0.07] uppercase">STYLELAB</div>
-            </div>
-
-            <!-- Top Status Pill -->
-            <div class="absolute top-4 left-4 z-20 flex items-center gap-2">
-              <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs border border-white/15 text-[10px] font-bold uppercase tracking-[0.16em] text-butter inline-flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                3D Mannequin Studio · Drag to Rotate 360°
-              </span>
-            </div>
-
-            <!-- Three.js Mount Container -->
-            <div id="mannequin3dHost" class="relative z-10 w-full h-[430px] sm:h-[480px] cursor-grab active:cursor-grabbing"></div>
-
-            <!-- Bottom MacBook-Style Camera Orbit Controls -->
-            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/65 backdrop-blur-md border border-white/15 px-2.5 py-1.5 rounded-full text-[11px] shadow-2xl">
-              <button data-cam-preset="front" class="cam-preset-btn px-3 py-1 rounded-full bg-white text-obsidian font-semibold transition-colors">Studio</button>
-              <button data-cam-preset="angle" class="cam-preset-btn px-3 py-1 rounded-full text-white/80 hover:bg-white/15 transition-colors">3/4 View</button>
-              <button data-cam-preset="back" class="cam-preset-btn px-3 py-1 rounded-full text-white/80 hover:bg-white/15 transition-colors">Back</button>
-              <button id="mannequinAutoSpinBtn" class="px-3 py-1 rounded-full bg-myntra text-white font-semibold transition-colors inline-flex items-center gap-1">
-                <span>360°</span>
-              </button>
-              <button type="button" id="mannequinFinishBtn" class="px-3 py-1 rounded-full text-white/80 hover:bg-white/15 font-semibold transition-colors" title="Switch Matte / Chrome Finish">Chrome</button>
-              <button id="mannequinResetCamBtn" class="p-1.5 rounded-full text-white/75 hover:bg-white/15 transition-colors" title="Reset Rotation">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Right Live Equipped Outfit Readout Synced to 3D Mannequin -->
-          <div class="lg:col-span-4 p-5 sm:p-6 bg-[#1C161B] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-between space-y-4">
-            <div class="space-y-3">
-              <div>
-                <div class="text-[10px] uppercase tracking-[0.2em] text-butter font-bold">Live 3D Preview</div>
-                <h3 class="font-serif text-2xl font-medium text-white mt-0.5">Currently Dressed</h3>
-                <p class="text-[11px] text-white/60 mt-1">Select any Top, Layer, Bottom, Footwear, or Accessory below—the 3D mannequin updates instantly.</p>
-              </div>
-              <div id="mannequinLiveList" class="space-y-2">
-                <!-- Populated by JS -->
-              </div>
-            </div>
-            <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-white/65">
-              <span>Drag anywhere on mannequin to orbit</span>
-              <span id="mannequinAngleBadge" class="font-mono text-butter font-semibold">0°</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- BUILDER WORKSPACE (LEFT: STUDIO CANVAS · RIGHT: OUTFIT SUMMARY & SHARE) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Left Studio Canvas -->
@@ -665,24 +609,24 @@
         </div>
 
         <!-- Right Summary, Save & Share Panel -->
-        <div class="lg:col-span-4 bg-obsidian text-white rounded-3xl p-6 space-y-5 shadow-lg">
-          <div class="flex items-center justify-between border-b border-white/10 pb-4">
+        <div class="lg:col-span-4 fit-result-gradient text-white rounded-3xl p-6 space-y-5 shadow-xl border border-[#2E1638]/10">
+          <div class="flex items-center justify-between border-b border-[#2E1638]/15 pb-4">
             <div>
-              <div class="text-[10px] uppercase tracking-[0.2em] text-white/50">Active Lookbook</div>
-              <h3 class="font-serif text-xl font-medium mt-0.5">Outfit Summary</h3>
+              <div class="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#2E1638]/75">Active Lookbook</div>
+              <h3 class="font-serif text-xl font-semibold text-[#2E1638] mt-0.5">Outfit Summary</h3>
             </div>
-            <span id="builderPieceCount" class="px-2.5 py-1 rounded-full bg-white/10 text-xs font-semibold">3 / 3 Pieces</span>
+            <span id="builderPieceCount" class="px-2.5 py-1 rounded-full bg-[#2E1638]/12 border border-[#2E1638]/15 text-xs font-semibold text-[#2E1638]">3 / 3 Pieces</span>
           </div>
 
           <!-- Outfit Name & Occasion -->
           <div class="space-y-3">
             <div>
-              <label for="outfitNameInput" class="block text-[11px] uppercase tracking-wider text-white/55 mb-1">Outfit Name</label>
-              <input id="outfitNameInput" type="text" value="Weekend Gallery Minimal" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder-white/40 focus:outline-none focus:border-myntra" placeholder="e.g., Diwali Modern Ivory" />
+              <label for="outfitNameInput" class="block text-[11px] font-semibold uppercase tracking-wider text-[#2E1638]/75 mb-1">Outfit Name</label>
+              <input id="outfitNameInput" type="text" value="Weekend Gallery Minimal" class="w-full px-3.5 py-2 rounded-xl bg-white/55 border border-[#2E1638]/15 text-sm font-medium text-[#2E1638] placeholder-[#2E1638]/45 backdrop-blur-xs focus:outline-none focus:border-[#2E1638]" placeholder="e.g., Diwali Modern Ivory" />
             </div>
             <div>
-              <label for="outfitOccasionSelect" class="block text-[11px] uppercase tracking-wider text-white/55 mb-1">Occasion Tag</label>
-              <select id="outfitOccasionSelect" class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white focus:outline-none focus:border-myntra">
+              <label for="outfitOccasionSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-[#2E1638]/80 mb-1">Occasion Tag</label>
+              <select id="outfitOccasionSelect" class="w-full px-3.5 py-2 rounded-xl bg-white/45 border border-[#2E1638]/18 text-sm font-medium text-[#2E1638] backdrop-blur-xs focus:outline-none focus:border-[#2E1638]">
                 <option value="Casual" class="text-obsidian">Casual</option>
                 <option value="Office" class="text-obsidian">Office</option>
                 <option value="Ethnic" class="text-obsidian">Ethnic</option>
@@ -692,11 +636,11 @@
           </div>
 
           <!-- PHASE 7.3: QUALITATIVE OUTFIT HARMONY & SMART SWAP -->
-          <div id="harmonyCard" class="rounded-2xl bg-eggplant/60 border border-white/15 p-4 space-y-3.5">
+          <div id="harmonyCard" class="rounded-2xl bg-[#2B123B]/55 backdrop-blur-sm border border-white/20 p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <div class="text-[10px] uppercase tracking-[0.18em] text-butter font-bold flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-myntra"></span>
+                <div class="text-[10px] uppercase tracking-[0.18em] text-[#F7D3B0] font-bold flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#F7D3B0]"></span>
                   Outfit Harmony Analysis
                 </div>
                 <div id="harmonyVerdictBadge" class="font-serif text-base font-medium text-white mt-0.5">Cohesive Editorial Look</div>
@@ -706,56 +650,56 @@
 
             <!-- Qualitative Compatibility Dimensions (No Fabricated Numeric Scores) -->
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="rounded-xl bg-black/25 border border-white/10 p-2">
-                <div class="text-[9px] uppercase tracking-wider text-white/55">Palette</div>
+              <div class="rounded-xl bg-[#2B123B]/45 border border-white/15 p-2">
+                <div class="text-[9px] uppercase tracking-wider text-white/65">Palette</div>
                 <div id="harmonyColorQual" class="text-[11px] font-semibold text-emerald-300 mt-0.5">Harmonious</div>
               </div>
-              <div class="rounded-xl bg-black/25 border border-white/10 p-2">
-                <div class="text-[9px] uppercase tracking-wider text-white/55">Silhouette</div>
-                <div id="harmonySilQual" class="text-[11px] font-semibold text-butter mt-0.5">Balanced</div>
+              <div class="rounded-xl bg-[#2B123B]/45 border border-white/15 p-2">
+                <div class="text-[9px] uppercase tracking-wider text-white/65">Silhouette</div>
+                <div id="harmonySilQual" class="text-[11px] font-semibold text-[#F7D3B0] mt-0.5">Balanced</div>
               </div>
-              <div class="rounded-xl bg-black/25 border border-white/10 p-2">
-                <div class="text-[9px] uppercase tracking-wider text-white/55">Occasion</div>
+              <div class="rounded-xl bg-[#2B123B]/45 border border-white/15 p-2">
+                <div class="text-[9px] uppercase tracking-wider text-white/65">Occasion</div>
                 <div id="harmonyOccQual" class="text-[11px] font-semibold text-emerald-300 mt-0.5">Aligned</div>
               </div>
             </div>
 
             <!-- Qualitative Stylist Explanation -->
-            <p id="harmonyCritiqueText" class="text-[11px] text-white/80 leading-relaxed bg-black/25 rounded-xl p-2.5 border border-white/10"></p>
+            <p id="harmonyCritiqueText" class="text-[11px] text-white/85 leading-relaxed bg-[#2B123B]/45 rounded-xl p-2.5 border border-white/15"></p>
 
             <!-- 1-Click Smart Swap Action -->
-            <button id="smartSwapBtn" class="w-full py-2.5 px-3 rounded-full bg-myntra hover:bg-myntraDark text-white text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-md">
+            <button id="smartSwapBtn" class="w-full py-2.5 px-3 rounded-full bg-[#C43B72] hover:bg-[#a92f60] text-white text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-md border border-white/15">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
               <span id="smartSwapBtnLabel" class="truncate">Smart Swap: Suggest Match</span>
             </button>
           </div>
 
           <!-- Combined Price & Smart Fit Readiness -->
-          <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2.5">
-            <div class="flex items-center justify-between text-xs text-white/70">
+          <div class="rounded-2xl bg-[#2B123B]/45 backdrop-blur-sm border border-white/20 p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs text-white/80">
               <span>Combined Outfit Price</span>
               <span id="builderTotalPrice" class="text-xl font-bold text-white">₹0</span>
             </div>
             <div class="flex items-center justify-between text-xs">
-              <span class="text-white/60">Your Smart Fit Match</span>
-              <span id="builderFitSummary" class="text-emerald-400 font-semibold">Size M · 94% Confidence</span>
+              <span class="text-white/75">Your Smart Fit Match</span>
+              <span id="builderFitSummary" class="text-[#F7D3B0] font-semibold">Size M · 94% Confidence</span>
             </div>
-            <button id="builderCompareSizesBtn" class="w-full pt-2 mt-1 border-t border-white/10 text-[11px] font-semibold text-white/85 hover:text-myntra transition-colors flex items-center justify-between">
-              <span class="inline-flex items-center gap-1.5"><i data-lucide="scale" class="w-3.5 h-3.5 text-emerald-400"></i> Compare Sizes &amp; Return Risk</span>
-              <span class="text-white/50">Side-by-Side →</span>
+            <button id="builderCompareSizesBtn" class="w-full pt-2 mt-1 border-t border-white/15 text-[11px] font-semibold text-white/90 hover:text-[#F7D3B0] transition-colors flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5"><i data-lucide="scale" class="w-3.5 h-3.5 text-[#F7D3B0]"></i> Compare Sizes &amp; Return Risk</span>
+              <span class="text-white/60">Side-by-Side →</span>
             </button>
           </div>
 
           <!-- Actions -->
           <div class="space-y-2.5">
-            <button id="builderAddAllCartBtn" class="w-full py-3 rounded-xl bg-myntra hover:bg-myntraDark text-white text-xs font-semibold tracking-wide transition-colors inline-flex items-center justify-center gap-2">
+            <button id="builderAddAllCartBtn" class="w-full py-3 rounded-xl bg-white/18 hover:bg-white/28 border border-white/30 text-white text-xs font-semibold tracking-wide transition-colors inline-flex items-center justify-center gap-2 backdrop-blur-xs">
               <i data-lucide="shopping-bag" class="w-4 h-4"></i> Add Complete Outfit to Bag
             </button>
             <div class="grid grid-cols-2 gap-2.5">
-              <button id="saveOutfitBtn" class="py-2.5 rounded-xl bg-white text-obsidian hover:bg-white/90 text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
+              <button id="saveOutfitBtn" class="py-2.5 rounded-xl bg-white text-[#2E1638] hover:bg-[#F7D3B0] text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
                 <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i> Save Outfit
               </button>
-              <button id="shareOutfitBtn" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
+              <button id="shareOutfitBtn" class="py-2.5 rounded-xl bg-white/12 hover:bg-white/22 border border-white/25 text-white text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5">
                 <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Copy Link
               </button>
             </div>
@@ -767,6 +711,62 @@
               <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Shareable Outfit Link Copied
             </div>
             <div id="shareLinkUrl" class="font-mono text-white/80 break-all"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 360° INTERACTIVE 3D MANNEQUIN STUDIO (LIVE SELECTED OUTFIT PREVIEW) -->
+      <div class="rounded-3xl bg-obsidian text-white border border-white/10 overflow-hidden shadow-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <!-- Left 3D WebGL Orbit Canvas -->
+          <div class="lg:col-span-8 relative min-h-[500px] sm:min-h-[560px] bg-[radial-gradient(ellipse_at_50%_38%,#EAE8E4_0%,#D4D1CC_62%,#BFBCB6_100%)] overflow-hidden">
+            <!-- Subtle Boutique Backdrop Word -->
+            <div class="absolute inset-x-0 top-10 text-center pointer-events-none select-none">
+              <div class="font-display text-4xl sm:text-6xl tracking-[0.22em] text-obsidian/[0.06] uppercase">STYLELAB</div>
+            </div>
+
+            <!-- Top Status Pill -->
+            <div class="absolute top-4 left-4 z-20 flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur-xs border border-white/15 text-[10px] font-bold uppercase tracking-[0.16em] text-butter inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                3D Mannequin Studio · Drag to Rotate 360°
+              </span>
+            </div>
+
+            <!-- Three.js Mount Container -->
+            <div id="mannequin3dHost" class="relative z-10 w-full h-[500px] sm:h-[560px] cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Bottom MacBook-Style Camera Orbit Controls -->
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/65 backdrop-blur-md border border-white/15 px-2.5 py-1.5 rounded-full text-[11px] shadow-2xl">
+              <button data-cam-preset="front" class="cam-preset-btn px-3 py-1 rounded-full bg-white text-obsidian font-semibold transition-colors">Studio</button>
+              <button data-cam-preset="angle" class="cam-preset-btn px-3 py-1 rounded-full text-white/80 hover:bg-white/15 transition-colors">3/4 View</button>
+              <button data-cam-preset="back" class="cam-preset-btn px-3 py-1 rounded-full text-white/80 hover:bg-white/15 transition-colors">Back</button>
+              <button id="mannequinAutoSpinBtn" class="px-3 py-1 rounded-full bg-myntra text-white font-semibold transition-colors inline-flex items-center gap-1">
+                <span>360°</span>
+              </button>
+              <button type="button" id="mannequinFinishBtn" class="px-3 py-1 rounded-full text-white/80 hover:bg-white/15 font-semibold transition-colors" title="Switch Matte / Chrome Finish">Chrome</button>
+              <button id="mannequinResetCamBtn" class="p-1.5 rounded-full text-white/75 hover:bg-white/15 transition-colors" title="Reset Rotation">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Live Equipped Outfit Readout Synced to 3D Mannequin -->
+          <div class="lg:col-span-4 p-5 sm:p-6 bg-[#1C161B] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div>
+                <div class="text-[10px] uppercase tracking-[0.2em] text-butter font-bold">Live 3D Preview</div>
+                <h3 class="font-serif text-2xl font-medium text-white mt-0.5">Currently Dressed</h3>
+                <p class="text-[11px] text-white/60 mt-1">Select any Top, Layer, Bottom, Footwear, or Accessory above—the 3D mannequin updates instantly.</p>
+              </div>
+              <div id="mannequinLiveList" class="space-y-2">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-white/65">
+              <span>Drag anywhere on mannequin to orbit</span>
+              <span id="mannequinAngleBadge" class="font-mono text-butter font-semibold">0°</span>
+            </div>
           </div>
         </div>
       </div>
@@ -2798,320 +2798,387 @@
       }
 
       const w = host.clientWidth || 640;
-      const h = host.clientHeight || 460;
+      const h = host.clientHeight || 540;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
-      camera.position.set(0, 1.35, 5.2);
+      const camera = new THREE.PerspectiveCamera(32, w / h, 0.1, 100);
+      camera.position.set(0, 1.48, 5.95);
+      camera.lookAt(0, 1.32, 0);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(w, h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       host.innerHTML = '';
       host.appendChild(renderer.domElement);
 
-      // Editorial Studio Three-Point Lighting
-      const hemi = new THREE.HemisphereLight(0xFFF6EC, 0x3D2E38, 0.85);
+      // Clean Editorial Retail Studio Lighting (matches matte-white reference display)
+      const hemi = new THREE.HemisphereLight(0xFFFFFF, 0xB8B4AE, 0.92);
       scene.add(hemi);
 
-      const keyLight = new THREE.DirectionalLight(0xFFF9F2, 1.18);
-      keyLight.position.set(3.2, 5.4, 4.4);
+      const keyLight = new THREE.DirectionalLight(0xFFFBF5, 1.05);
+      keyLight.position.set(2.8, 5.6, 4.2);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 16;
+      keyLight.shadow.camera.left = -2.2;
+      keyLight.shadow.camera.right = 2.2;
+      keyLight.shadow.camera.top = 3.5;
+      keyLight.shadow.camera.bottom = -0.5;
+      keyLight.shadow.bias = -0.0005;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0xDCE8FF, 0.78);
-      rimLight.position.set(-4.0, 3.8, -3.4);
+      const rimLight = new THREE.DirectionalLight(0xE8F0FF, 0.65);
+      rimLight.position.set(-3.6, 3.8, -3.2);
       scene.add(rimLight);
 
-      const fillLight = new THREE.DirectionalLight(0xF7D3B0, 0.45);
-      fillLight.position.set(-2.6, 1.8, 3.2);
+      const fillLight = new THREE.DirectionalLight(0xF5EFE6, 0.48);
+      fillLight.position.set(-2.4, 2.0, 3.4);
       scene.add(fillLight);
 
-      // Rotating Root Group (Human-Proportioned Mannequin + Studio Plinth)
+      // Rotating Root Group (Full-body Mannequin + Square Architectural Plinth)
       const root = new THREE.Group();
-      root.position.y = -0.32;
+      root.position.y = -0.02;
       scene.add(root);
 
-      // Materials (Matte Sculpted Clay default, toggleable to Liquid Chrome)
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xC8C5C3, roughness: 0.36, metalness: 0.14 });
-      const topMat = new THREE.MeshStandardMaterial({ color: 0xF2EFE9, roughness: 0.78, metalness: 0.04 });
-      const layerMat = new THREE.MeshStandardMaterial({ color: 0x222024, roughness: 0.72, metalness: 0.06, side: THREE.DoubleSide });
-      const bottomMat = new THREE.MeshStandardMaterial({ color: 0x1E1D21, roughness: 0.82, metalness: 0.03 });
-      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xF6F6F4, roughness: 0.42, metalness: 0.08 });
-      const soleMat = new THREE.MeshStandardMaterial({ color: 0x1C1B1F, roughness: 0.82 });
-      const bagMat = new THREE.MeshStandardMaterial({ color: 0x3D2722, roughness: 0.38, metalness: 0.14 });
-      const metalMat = new THREE.MeshStandardMaterial({ color: 0xD8B46C, roughness: 0.22, metalness: 0.88 });
-      const shadeMat = new THREE.MeshStandardMaterial({ color: 0x2B1911, roughness: 0.18, metalness: 0.38 });
+      const enableShadow = (obj) => {
+        obj.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+      };
 
-      // Minimal Brushed Studio Plinth + Subtle Rim Accent
+      // Materials (Matte-white porcelain mannequin + realistic textile roughness)
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xF3F2EE, roughness: 0.32, metalness: 0.04 });
+      const topMat = new THREE.MeshStandardMaterial({ color: 0xF2EFE9, roughness: 0.86, metalness: 0.02 });
+      const layerMat = new THREE.MeshStandardMaterial({ color: 0x222024, roughness: 0.78, metalness: 0.04, side: THREE.DoubleSide });
+      const bottomMat = new THREE.MeshStandardMaterial({ color: 0x3D4147, roughness: 0.9, metalness: 0.02 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xF6F6F4, roughness: 0.42, metalness: 0.06 });
+      const soleMat = new THREE.MeshStandardMaterial({ color: 0xEAE7E0, roughness: 0.72 });
+      const bagMat = new THREE.MeshStandardMaterial({ color: 0x4A2E23, roughness: 0.42, metalness: 0.08 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0xC9A86A, roughness: 0.24, metalness: 0.88 });
+      const shadeMat = new THREE.MeshStandardMaterial({ color: 0x2B1911, roughness: 0.16, metalness: 0.42 });
+
+      // Architectural Square Studio Plinth (inspired by luxury retail display)
       const ped = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.86, 0.92, 0.05, 56),
-        new THREE.MeshStandardMaterial({ color: 0x262126, roughness: 0.42, metalness: 0.35 })
+        new THREE.BoxGeometry(1.18, 0.06, 0.86),
+        new THREE.MeshStandardMaterial({ color: 0x8F8A82, roughness: 0.55, metalness: 0.18 })
       );
-      ped.position.y = -0.025;
+      ped.position.set(0, -0.03, 0.02);
+      ped.receiveShadow = true;
       root.add(ped);
 
-      const pedRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.87, 0.008, 12, 72),
-        new THREE.MeshBasicMaterial({ color: 0xF7D3B0 })
+      const pedTop = new THREE.Mesh(
+        new THREE.BoxGeometry(1.14, 0.008, 0.82),
+        new THREE.MeshStandardMaterial({ color: 0xA49E95, roughness: 0.48, metalness: 0.22 })
       );
-      pedRing.rotation.x = Math.PI / 2;
-      pedRing.position.y = 0.002;
-      root.add(pedRing);
+      pedTop.position.set(0, 0.004, 0.02);
+      pedTop.receiveShadow = true;
+      root.add(pedTop);
 
-      // 1. SCULPTED ANATOMICAL HEAD & NECK (LatheGeometry egg cranium + tapered jaw)
+      // 1. SCULPTED MATTE-WHITE RETAIL MANNEQUIN HEAD & NECK
       const headPts = [
         new THREE.Vector2(0.001, -0.145),
-        new THREE.Vector2(0.048, -0.135),
-        new THREE.Vector2(0.088, -0.105),
-        new THREE.Vector2(0.114, -0.055),
-        new THREE.Vector2(0.126, 0.005),
-        new THREE.Vector2(0.130, 0.068),
-        new THREE.Vector2(0.116, 0.124),
-        new THREE.Vector2(0.078, 0.162),
-        new THREE.Vector2(0.032, 0.178),
+        new THREE.Vector2(0.042, -0.136),
+        new THREE.Vector2(0.078, -0.106),
+        new THREE.Vector2(0.102, -0.056),
+        new THREE.Vector2(0.114, 0.008),
+        new THREE.Vector2(0.116, 0.072),
+        new THREE.Vector2(0.102, 0.126),
+        new THREE.Vector2(0.068, 0.164),
+        new THREE.Vector2(0.028, 0.178),
         new THREE.Vector2(0.001, 0.182)
       ];
-      const head = new THREE.Mesh(new THREE.LatheGeometry(headPts, 36), skinMat);
-      head.scale.set(0.92, 1.04, 1.04);
-      head.position.set(0, 2.66, 0.015);
-      head.rotation.x = 0.04;
+      const head = new THREE.Mesh(new THREE.LatheGeometry(headPts, 40), skinMat);
+      head.scale.set(0.92, 1.05, 1.08);
+      head.position.set(0, 2.58, 0.012);
+      head.rotation.x = 0.03;
       root.add(head);
 
       const neckPts = [
-        new THREE.Vector2(0.115, 0.0),
-        new THREE.Vector2(0.088, 0.04),
-        new THREE.Vector2(0.068, 0.10),
-        new THREE.Vector2(0.064, 0.19),
-        new THREE.Vector2(0.068, 0.25)
+        new THREE.Vector2(0.105, 0.0),
+        new THREE.Vector2(0.076, 0.045),
+        new THREE.Vector2(0.062, 0.11),
+        new THREE.Vector2(0.059, 0.20),
+        new THREE.Vector2(0.063, 0.26)
       ];
-      const neck = new THREE.Mesh(new THREE.LatheGeometry(neckPts, 28), skinMat);
-      neck.scale.set(1.06, 1.0, 0.94);
-      neck.position.set(0, 2.31, -0.005);
+      const neck = new THREE.Mesh(new THREE.LatheGeometry(neckPts, 32), skinMat);
+      neck.scale.set(1.02, 1.0, 0.94);
+      neck.position.set(0, 2.24, -0.008);
       root.add(neck);
 
-      // Helper: Organic Sculpted Arm along natural anatomical CatmullRomCurve3
-      function buildHumanArm(side, mat, radiusScale) {
+      // Subtle inner mannequin upper chest peek (shows clean neckline under crew/open collar)
+      const chestBase = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 18), skinMat);
+      chestBase.scale.set(1.18, 0.56, 0.72);
+      chestBase.position.set(0, 2.24, 0.035);
+      root.add(chestBase);
+
+      // Helper: Anatomically relaxed arm with natural shoulder slope & elbow bend
+      function buildHumanArm(side, mat, radiusScale, sleeveLength = 1.0) {
         const g = new THREE.Group();
         const s = side; // -1 left, +1 right
+        const endY = 1.38 + (1 - sleeveLength) * 0.18;
         const curve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(s * 0.295, 2.24, -0.01),
-          new THREE.Vector3(s * 0.355, 2.02, -0.015),
-          new THREE.Vector3(s * 0.375, 1.79, 0.015),
-          new THREE.Vector3(s * 0.345, 1.54, 0.055),
-          new THREE.Vector3(s * 0.315, 1.43, 0.075)
+          new THREE.Vector3(s * 0.255, 2.18, -0.012),
+          new THREE.Vector3(s * 0.315, 2.00, -0.020),
+          new THREE.Vector3(s * 0.342, 1.76, 0.008),
+          new THREE.Vector3(s * 0.320, 1.54, 0.042),
+          new THREE.Vector3(s * 0.292, endY, 0.062)
         ]);
-        const segs = 28;
-        const tubeGeo = new THREE.TubeGeometry(curve, segs, 0.068 * radiusScale, 20, false);
+        const segs = 32;
+        const tubeGeo = new THREE.TubeGeometry(curve, segs, 0.064 * radiusScale, 24, false);
         const pos = tubeGeo.attributes.position;
         for (let i = 0; i < pos.count; i++) {
           const y = pos.getY(i);
-          const t = Math.max(0, Math.min(1, (2.24 - y) / 0.82));
+          const t = Math.max(0, Math.min(1, (2.18 - y) / Math.max(0.2, 2.18 - endY)));
           const center = curve.getPointAt(t);
-          const taper = 1.08 - t * 0.30;
+          const taper = 1.12 - t * 0.34;
           pos.setX(i, center.x + (pos.getX(i) - center.x) * taper);
           pos.setZ(i, center.z + (pos.getZ(i) - center.z) * taper);
         }
         tubeGeo.computeVertexNormals();
         g.add(new THREE.Mesh(tubeGeo, mat));
 
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.088 * radiusScale, 22, 18), mat);
-        cap.scale.set(1.05, 1.0, 0.96);
-        cap.position.set(s * 0.285, 2.22, -0.01);
-        g.add(cap);
+        const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.084 * radiusScale, 24, 18), mat);
+        shoulderCap.scale.set(1.06, 0.96, 0.98);
+        shoulderCap.position.set(s * 0.248, 2.17, -0.01);
+        g.add(shoulderCap);
 
-        const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.052 * radiusScale, 0.011, 10, 24), mat);
-        cuff.position.set(s * 0.318, 1.44, 0.072);
-        cuff.rotation.x = Math.PI / 2 - 0.15;
-        cuff.rotation.y = -s * 0.18;
+        // Clean flush sleeve hem cylinder (never floating sideways)
+        const cuffPos = curve.getPointAt(1);
+        const cuffDir = curve.getTangentAt(1);
+        const cuff = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.049 * radiusScale, 0.052 * radiusScale, 0.036, 24),
+          mat
+        );
+        cuff.position.copy(cuffPos);
+        cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), cuffDir.normalize());
         g.add(cuff);
         return g;
       }
 
-      // 2. TOP GROUP (Anatomical Sculpted Torso + Natural Curved Sleeves + Collar)
+      // 2. TOP GROUP (Tailored Torso Shirt/Knit + Ribbed Crew Neckline + Relaxed Sleeves)
       const topGroup = new THREE.Group();
       const torsoPts = [
         new THREE.Vector2(0.001, 0.0),
-        new THREE.Vector2(0.215, 0.01),
-        new THREE.Vector2(0.205, 0.14),
-        new THREE.Vector2(0.198, 0.28),
-        new THREE.Vector2(0.218, 0.44),
-        new THREE.Vector2(0.252, 0.60),
-        new THREE.Vector2(0.272, 0.74),
-        new THREE.Vector2(0.258, 0.83),
-        new THREE.Vector2(0.175, 0.89),
-        new THREE.Vector2(0.095, 0.915),
+        new THREE.Vector2(0.212, 0.01),
+        new THREE.Vector2(0.204, 0.14),
+        new THREE.Vector2(0.194, 0.28),
+        new THREE.Vector2(0.214, 0.46),
+        new THREE.Vector2(0.244, 0.62),
+        new THREE.Vector2(0.258, 0.76),
+        new THREE.Vector2(0.242, 0.84),
+        new THREE.Vector2(0.162, 0.895),
+        new THREE.Vector2(0.092, 0.915),
         new THREE.Vector2(0.001, 0.915)
       ];
-      const torso = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 38), topMat);
-      torso.scale.set(1.16, 1.0, 0.68);
-      torso.position.set(0, 1.41, 0);
+      const torso = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 44), topMat);
+      torso.scale.set(1.14, 1.0, 0.68);
+      torso.position.set(0, 1.36, 0);
       topGroup.add(torso);
 
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.096, 0.017, 12, 32), topMat);
-      collar.rotation.x = Math.PI / 2 + 0.12;
-      collar.position.set(0, 2.33, 0.005);
+      // Subtle shirt bottom hem band
+      const hem = new THREE.Mesh(new THREE.TorusGeometry(0.206, 0.014, 12, 40), topMat);
+      hem.scale.set(1.14, 0.68, 1.0);
+      hem.rotation.x = Math.PI / 2;
+      hem.position.set(0, 1.375, 0);
+      topGroup.add(hem);
+
+      // Clean crew collar ring
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.094, 0.015, 14, 36), topMat);
+      collar.rotation.x = Math.PI / 2 + 0.14;
+      collar.position.set(0, 2.275, 0.010);
       topGroup.add(collar);
 
-      topGroup.add(buildHumanArm(-1, topMat, 1.0));
-      topGroup.add(buildHumanArm(1, topMat, 1.0));
+      topGroup.add(buildHumanArm(-1, topMat, 0.98, 1.0));
+      topGroup.add(buildHumanArm(1, topMat, 0.98, 1.0));
       root.add(topGroup);
 
-      // Sculpted Anatomical Hands (Palm + Thumb + Relaxed Tapered Fingers)
+      // Sculpted Matte-White Retail Hands (relaxed natural pose slightly forward at hips)
       [-1, 1].forEach(s => {
         const handG = new THREE.Group();
-        handG.position.set(s * 0.308, 1.38, 0.082);
-        handG.rotation.z = -s * 0.14;
-        handG.rotation.x = 0.12;
-        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.044, 18, 16), skinMat);
-        palm.scale.set(0.75, 1.25, 0.55);
+        handG.position.set(s * 0.285, 1.315, 0.068);
+        handG.rotation.z = -s * 0.10;
+        handG.rotation.x = 0.08;
+        const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.065, 16), skinMat);
+        wrist.position.set(0, 0.038, 0);
+        handG.add(wrist);
+        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.042, 20, 16), skinMat);
+        palm.scale.set(0.68, 1.28, 0.50);
         handG.add(palm);
-        const fingers = new THREE.Mesh(new THREE.SphereGeometry(0.036, 16, 14), skinMat);
-        fingers.scale.set(0.68, 1.35, 0.45);
-        fingers.position.set(-s * 0.006, -0.068, 0.012);
-        fingers.rotation.x = -0.22;
+        const fingers = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 14), skinMat);
+        fingers.scale.set(0.64, 1.36, 0.42);
+        fingers.position.set(-s * 0.004, -0.064, 0.012);
+        fingers.rotation.x = -0.18;
         handG.add(fingers);
-        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), skinMat);
-        thumb.scale.set(0.75, 1.5, 0.75);
-        thumb.position.set(-s * 0.025, -0.015, 0.024);
-        thumb.rotation.z = s * 0.35;
+        const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 10), skinMat);
+        thumb.scale.set(0.72, 1.5, 0.72);
+        thumb.position.set(-s * 0.022, -0.012, 0.022);
+        thumb.rotation.z = s * 0.32;
         handG.add(thumb);
         root.add(handG);
       });
 
-      // 3. LAYER GROUP (Organic Open-Front Sculpted Jacket / Hoodie / Overcoat — Zero Boxes)
+      // 3. LAYER GROUP (Tailored Open-Front Blazer/Jacket with Structured Lapels & Collar)
       const layerGroup = new THREE.Group();
       const jacketPts = [
-        new THREE.Vector2(0.242, 0.0),
-        new THREE.Vector2(0.236, 0.16),
-        new THREE.Vector2(0.232, 0.34),
-        new THREE.Vector2(0.252, 0.52),
-        new THREE.Vector2(0.285, 0.70),
-        new THREE.Vector2(0.296, 0.82),
-        new THREE.Vector2(0.210, 0.90),
-        new THREE.Vector2(0.118, 0.93)
+        new THREE.Vector2(0.228, 0.0),
+        new THREE.Vector2(0.225, 0.16),
+        new THREE.Vector2(0.222, 0.34),
+        new THREE.Vector2(0.244, 0.54),
+        new THREE.Vector2(0.274, 0.72),
+        new THREE.Vector2(0.282, 0.83),
+        new THREE.Vector2(0.198, 0.90),
+        new THREE.Vector2(0.108, 0.92)
       ];
       const jacketShell = new THREE.Mesh(
-        new THREE.LatheGeometry(jacketPts, 40, 0.42, Math.PI * 2 - 0.84),
+        new THREE.LatheGeometry(jacketPts, 44, 0.46, Math.PI * 2 - 0.92),
         layerMat
       );
-      jacketShell.scale.set(1.18, 1.0, 0.74);
-      jacketShell.position.set(0, 1.39, -0.006);
+      jacketShell.scale.set(1.16, 1.0, 0.73);
+      jacketShell.position.set(0, 1.34, -0.006);
       layerGroup.add(jacketShell);
 
-      const hoodNeck = new THREE.Mesh(
-        new THREE.TorusGeometry(0.125, 0.034, 14, 36, Math.PI * 1.55),
+      // Clean back/neck jacket collar
+      const jacketCollar = new THREE.Mesh(
+        new THREE.TorusGeometry(0.112, 0.026, 12, 36, Math.PI * 1.48),
         layerMat
       );
-      hoodNeck.rotation.x = Math.PI / 2 + 0.16;
-      hoodNeck.rotation.z = Math.PI * 0.72;
-      hoodNeck.position.set(0, 2.34, -0.018);
-      layerGroup.add(hoodNeck);
+      jacketCollar.rotation.x = Math.PI / 2 + 0.14;
+      jacketCollar.rotation.z = Math.PI * 0.76;
+      jacketCollar.position.set(0, 2.285, -0.014);
+      layerGroup.add(jacketCollar);
 
-      layerGroup.add(buildHumanArm(-1, layerMat, 1.24));
-      layerGroup.add(buildHumanArm(1, layerMat, 1.24));
+      // Tailored front lapels (left & right structured panels framing the inner shirt)
+      [-1, 1].forEach(s => {
+        const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.44, 0.022), layerMat);
+        lapel.position.set(s * 0.108, 2.02, 0.168);
+        lapel.rotation.z = -s * 0.16;
+        lapel.rotation.y = -s * 0.24;
+        lapel.rotation.x = -0.08;
+        layerGroup.add(lapel);
+      });
+
+      layerGroup.add(buildHumanArm(-1, layerMat, 1.22, 0.98));
+      layerGroup.add(buildHumanArm(1, layerMat, 1.22, 0.98));
       root.add(layerGroup);
 
-      // 4. BOTTOM GROUP (Anatomical Pelvis + Sculpted Draped Trousers with Natural Stance)
+      // 4. BOTTOM GROUP (Drape Wide-Leg Retail Trousers from Waist straight to Sneakers)
       const bottomGroup = new THREE.Group();
       const pelvisPts = [
         new THREE.Vector2(0.195, 0.0),
-        new THREE.Vector2(0.242, 0.10),
-        new THREE.Vector2(0.245, 0.22),
-        new THREE.Vector2(0.222, 0.32)
+        new THREE.Vector2(0.236, 0.10),
+        new THREE.Vector2(0.238, 0.22),
+        new THREE.Vector2(0.214, 0.31)
       ];
-      const pelvis = new THREE.Mesh(new THREE.LatheGeometry(pelvisPts, 34), bottomMat);
+      const pelvis = new THREE.Mesh(new THREE.LatheGeometry(pelvisPts, 38), bottomMat);
       pelvis.scale.set(1.12, 1.0, 0.72);
-      pelvis.position.set(0, 1.15, 0);
+      pelvis.position.set(0, 1.12, 0);
       bottomGroup.add(pelvis);
 
-      const waistband = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.018, 12, 36), bottomMat);
-      waistband.scale.set(1.10, 0.72, 1.0);
+      const waistband = new THREE.Mesh(new THREE.TorusGeometry(0.214, 0.018, 12, 40), bottomMat);
+      waistband.scale.set(1.12, 0.72, 1.0);
       waistband.rotation.x = Math.PI / 2;
-      waistband.position.set(0, 1.45, 0);
+      waistband.position.set(0, 1.40, 0);
       bottomGroup.add(waistband);
 
+      // Relaxed wide-leg straight drape matching reference editorial photos
       const legPts = [
-        new THREE.Vector2(0.095, 0.0),
-        new THREE.Vector2(0.106, 0.05),
-        new THREE.Vector2(0.102, 0.22),
-        new THREE.Vector2(0.108, 0.45),
-        new THREE.Vector2(0.114, 0.64),
-        new THREE.Vector2(0.132, 0.88),
-        new THREE.Vector2(0.145, 1.12),
-        new THREE.Vector2(0.138, 1.22)
+        new THREE.Vector2(0.108, 0.0),
+        new THREE.Vector2(0.114, 0.06),
+        new THREE.Vector2(0.116, 0.26),
+        new THREE.Vector2(0.119, 0.50),
+        new THREE.Vector2(0.124, 0.72),
+        new THREE.Vector2(0.132, 0.94),
+        new THREE.Vector2(0.138, 1.16),
+        new THREE.Vector2(0.130, 1.26)
       ];
-      const legGeo = new THREE.LatheGeometry(legPts, 30);
+      const legGeo = new THREE.LatheGeometry(legPts, 34);
 
       const legL = new THREE.Mesh(legGeo, bottomMat);
-      legL.position.set(-0.138, 0.11, 0);
-      legL.rotation.z = -0.025;
+      legL.position.set(-0.132, 0.075, 0);
+      legL.rotation.z = -0.022;
       bottomGroup.add(legL);
 
       const legR = new THREE.Mesh(legGeo, bottomMat);
-      legR.position.set(0.138, 0.11, 0);
-      legR.rotation.z = 0.025;
+      legR.position.set(0.132, 0.075, 0);
+      legR.rotation.z = 0.022;
       bottomGroup.add(legR);
       root.add(bottomGroup);
 
-      // 5. FOOTWEAR GROUP (Sculpted Minimalist Court Sneakers / Loafers — Zero Boxes)
+      // 5. FOOTWEAR GROUP (Sculpted Minimalist Low-Top Sneakers flush on Plinth)
       const shoeGroup = new THREE.Group();
       [-1, 1].forEach(s => {
         const fg = new THREE.Group();
-        fg.position.set(s * 0.158, 0.0, 0.055);
-        fg.rotation.y = s * 0.08;
+        fg.position.set(s * 0.148, 0.008, 0.055);
+        fg.rotation.y = s * 0.11;
 
-        const sole = new THREE.Mesh(new THREE.SphereGeometry(0.10, 22, 14), soleMat);
-        sole.scale.set(0.76, 0.26, 1.72);
-        sole.position.set(0, 0.024, 0.015);
+        // Flat crisp cupsole
+        const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.036, 26), soleMat);
+        sole.scale.set(1.06, 1.0, 2.02);
+        sole.position.set(0, 0.018, 0.022);
         fg.add(sole);
 
-        const vamp = new THREE.Mesh(new THREE.SphereGeometry(0.092, 24, 18), shoeMat);
-        vamp.scale.set(0.74, 0.56, 1.62);
-        vamp.position.set(0, 0.068, 0.01);
-        fg.add(vamp);
+        // Rounded toe & upper leather vamp
+        const upper = new THREE.Mesh(new THREE.SphereGeometry(0.068, 26, 18), shoeMat);
+        upper.scale.set(1.02, 0.74, 1.92);
+        upper.position.set(0, 0.056, 0.018);
+        fg.add(upper);
 
-        const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.09, 20), shoeMat);
-        ankle.position.set(0, 0.11, -0.055);
+        // Heel collar
+        const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.062, 0.072, 22), shoeMat);
+        ankle.position.set(0, 0.088, -0.055);
         fg.add(ankle);
 
         shoeGroup.add(fg);
       });
       root.add(shoeGroup);
 
-      // 6. ACCESSORY 1: Organic Crossbody Leather Bag
+      // 6. ACCESSORY 1: Tailored Rectangular Leather Crossbody Bag (no floating egg!)
       const bagGroup = new THREE.Group();
-      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.014, 12, 48), bagMat);
-      strap.scale.set(0.78, 1.38, 0.56);
-      strap.rotation.z = -0.44;
-      strap.position.set(0.02, 1.84, 0.01);
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.011, 10, 56), bagMat);
+      strap.scale.set(0.70, 1.32, 0.44);
+      strap.rotation.z = -0.38;
+      strap.position.set(0.02, 1.80, 0.01);
       bagGroup.add(strap);
 
-      const bagBody = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 18), bagMat);
-      bagBody.scale.set(0.88, 1.05, 0.42);
-      bagBody.position.set(0.26, 1.34, 0.17);
-      bagBody.rotation.y = -0.42;
+      const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.21, 0.065), bagMat);
+      bagBody.position.set(0.295, 1.24, 0.08);
+      bagBody.rotation.y = -0.58;
+      bagBody.rotation.z = 0.06;
       bagGroup.add(bagBody);
 
-      const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 12), metalMat);
-      clasp.scale.set(1.3, 0.6, 0.4);
-      clasp.position.set(0.285, 1.36, 0.225);
-      clasp.rotation.y = -0.42;
+      const bagFlap = new THREE.Mesh(new THREE.BoxGeometry(0.194, 0.095, 0.072), bagMat);
+      bagFlap.position.set(0.297, 1.298, 0.084);
+      bagFlap.rotation.y = -0.58;
+      bagFlap.rotation.z = 0.06;
+      bagGroup.add(bagFlap);
+
+      const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.016, 0.012), metalMat);
+      clasp.position.set(0.328, 1.26, 0.118);
+      clasp.rotation.y = -0.58;
       bagGroup.add(clasp);
       root.add(bagGroup);
 
       // 7. ACCESSORY 2: Sculpted Tortoiseshell Sunglasses
       const shadesGroup = new THREE.Group();
-      [-0.048, 0.048].forEach(x => {
-        const lens = new THREE.Mesh(new THREE.SphereGeometry(0.042, 18, 14), shadeMat);
-        lens.scale.set(1.05, 0.68, 0.22);
-        lens.position.set(x, 2.67, 0.142);
+      [-0.044, 0.044].forEach(x => {
+        const lens = new THREE.Mesh(new THREE.SphereGeometry(0.038, 18, 14), shadeMat);
+        lens.scale.set(1.06, 0.66, 0.20);
+        lens.position.set(x, 2.59, 0.128);
         shadesGroup.add(lens);
       });
-      const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.036, 10), metalMat);
+      const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.032, 10), metalMat);
       bridge.rotation.z = Math.PI / 2;
-      bridge.position.set(0, 2.678, 0.146);
+      bridge.position.set(0, 2.598, 0.132);
       shadesGroup.add(bridge);
       root.add(shadesGroup);
+
+      enableShadow(root);
 
       mannequin3D.scene = scene;
       mannequin3D.camera = camera;
