@@ -1,26 +1,196 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-stone: #fff5e9;
+  --ink-obsidian: #282027;
+  --accent-myntra: #cf386d;
+  --accent-myntra-dark: #b62a5b;
+  --ink-warmgray: #6e6a63;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-stonebg: var(--bg-stone);
+  --color-obsidian: var(--ink-obsidian);
+  --color-myntra: var(--accent-myntra);
+  --color-myntraDark: var(--accent-myntra-dark);
+  --color-warmgray: var(--ink-warmgray);
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-serif: var(--font-bodoni), Georgia, serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  background-color: #eef2fc;
+  color: var(--ink-obsidian);
+  overflow-x: hidden;
+  transition: background-color 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Bruma Movable Color-Shifting Runway Floor */
+.runway-stage-bg {
+  transition: background-color 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.runway-bg-word {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.85;
+  color: rgba(255, 255, 255, 0.56);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+  will-change: transform;
+  user-select: none;
+}
+
+.ambient-orb {
+  transition: background-color 820ms ease, transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.floor-track {
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.floor-track.is-dragging {
+  transition: none !important;
+  cursor: grabbing;
+}
+
+.floor-model-img {
+  filter: drop-shadow(0 18px 22px rgba(40, 32, 39, 0.18));
+  transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+}
+
+.floor-model-slot {
+  transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+}
+
+.floor-model-slot.is-active .floor-model-img {
+  transform: scale(1.06) translateY(-8px);
+}
+
+.floor-model-slot:not(.is-active) {
+  opacity: 0.72;
+}
+
+.floor-model-slot:hover {
+  opacity: 1;
+}
+
+/* Bruma Runway Camera Zoom */
+.runway-camera {
+  transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.hotspot-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* ORZR Hanger Rail Physics */
+.hanger-item {
+  transform-origin: top center;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease;
+  user-select: none;
+}
+
+.hanger-item:hover {
+  transform: rotate(-1.8deg) translateY(-6px) scale(1.02);
+}
+
+.rail-track {
+  background: linear-gradient(180deg, #d4d2cc 0%, #8c8982 45%, #4a4844 55%, #c8c6c0 100%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Free-Move Moodboard Cards */
+.movable-card {
+  touch-action: none;
+  cursor: grab;
+  transition: box-shadow 220ms ease;
+}
+
+.movable-card.is-dragging {
+  cursor: grabbing;
+  box-shadow: 0 24px 48px rgba(40, 32, 39, 0.24);
+  z-index: 40;
+}
+
+/* BIZZJUMP Kinetic Product Transition */
+.kinetic-img {
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kinetic-swap {
+  opacity: 0.2;
+  transform: scale(0.92) translateY(8px);
+}
+
+/* Editorial Fit Advisor Gradient (Butter -> Rose -> Raspberry -> Deep Eggplant) */
+.fit-editorial-card {
+  background: linear-gradient(145deg, #fff1cf 0%, #f7b8cc 34%, #cf386d 72%, #282027 100%);
+}
+
+/* Subtle Editorial Grid Pattern for Moodboard */
+.studio-grid {
+  background-image: radial-gradient(rgba(40, 32, 39, 0.11) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@keyframes ghost-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-ghost-float {
+  animation: ghost-float 5.5s ease-in-out infinite;
 }
