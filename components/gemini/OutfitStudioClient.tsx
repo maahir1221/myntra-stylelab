@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { createOutfit, isUuid } from "@/lib/gemini/api-client";
 import {
   addDemoCartEntry,
   createDemoSavedOutfit,
@@ -60,10 +61,42 @@ export function OutfitStudioClient() {
   );
   const totalPaise = selectedItems.reduce((sum, e) => sum + e.product.pricePaise, 0);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!selection.top || !selection.bottom) {
       setNotice("Select at least a Top and a Bottom to save this outfit.");
       return;
+    }
+    if (isUuid(selection.top.id) && isUuid(selection.bottom.id)) {
+      const apiItems = selectedItems
+        .filter((e) => e.key !== "layer" && isUuid(e.product.id))
+        .map((e) => ({
+          slot: e.key as "top" | "bottom" | "footwear" | "accessory",
+          productId: e.product.id,
+        }));
+      const validOccasions = ["casual", "ethnic", "party", "office"] as const;
+      const safeOccasion = validOccasions.includes(
+        occasion as (typeof validOccasions)[number]
+      )
+        ? (occasion as (typeof validOccasions)[number])
+        : "casual";
+      const res = await createOutfit({
+        title,
+        occasion: safeOccasion,
+        visibility: "unlisted",
+        items: apiItems,
+      });
+      if (res.ok) {
+        const url = res.data.outfit.shareUrl
+          ? `${window.location.origin}${res.data.outfit.shareUrl}`
+          : `${window.location.origin}/outfits/shared/${res.data.outfit.shareToken}`;
+        setShareUrl(url);
+        setNotice(`Saved "${res.data.outfit.title}" to your outfits.`);
+        return;
+      }
+      if (res.status !== 401 && res.status !== 503 && res.status !== 0) {
+        setNotice(res.message);
+        return;
+      }
     }
     const saved = createDemoSavedOutfit({
       title,

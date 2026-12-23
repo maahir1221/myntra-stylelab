@@ -1,8 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  fetchProducts,
+  requestFitRecommendation,
+} from "@/lib/gemini/api-client";
 import { GEMINI_PRODUCTS } from "@/lib/gemini/data";
+import type { FitRecommendationDTO } from "@/types/domain";
 
 export function FitAdvisorClient() {
   const [unit, setUnit] = useState<"cm" | "in">("cm");
@@ -12,8 +17,45 @@ export function FitAdvisorClient() {
   const [waistCm, setWaistCm] = useState<string>("");
   const [preferredFit, setPreferredFit] = useState<"slim" | "regular" | "relaxed">("regular");
   const [showStock, setShowStock] = useState(false);
+  const [liveProductId, setLiveProductId] = useState<string | null>(null);
+  const [liveResult, setLiveResult] = useState<FitRecommendationDTO | null>(null);
 
-  const result = useMemo(() => {
+  useEffect(() => {
+    let active = true;
+    fetchProducts({ category: "top", limit: 1 }).then((res) => {
+      if (active && res.ok && res.data.items[0]) {
+        setLiveProductId(res.data.items[0].id);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!liveProductId) return;
+    let active = true;
+    const chest = chestCm ? Number(chestCm) : undefined;
+    const waist = waistCm ? Number(waistCm) : undefined;
+    const timer = window.setTimeout(() => {
+      requestFitRecommendation({
+        productId: liveProductId,
+        heightCm,
+        weightKg,
+        preferredFit,
+        chestCm: chest && Number.isFinite(chest) ? chest : undefined,
+        waistCm: waist && Number.isFinite(waist) ? waist : undefined,
+      }).then((res) => {
+        if (active && res.ok) setLiveResult(res.data);
+      });
+    }, 250);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [liveProductId, heightCm, weightKg, chestCm, waistCm, preferredFit]);
+
+  const fallbackResult = useMemo(() => {
     let score = (heightCm - 150) * 0.42 + (weightKg - 48) * 0.78;
     let precision = 0;
     const chest = Number(chestCm);
@@ -48,6 +90,16 @@ export function FitAdvisorClient() {
     const bmi = (weightKg / Math.pow(heightCm / 100, 2)).toFixed(1);
     return { size, alt, fitScore, bmi, sufficient: precision > 0 };
   }, [heightCm, weightKg, chestCm, waistCm, preferredFit]);
+
+  const result = liveResult
+    ? {
+        size: liveResult.recommendedSize,
+        alt: liveResult.alternativeSize ?? fallbackResult.alt,
+        fitScore: liveResult.fitScore,
+        bmi: fallbackResult.bmi,
+        sufficient: liveResult.measurementsSufficient,
+      }
+    : fallbackResult;
 
   const circumference = 314.16;
   const dashOffset = circumference * (1 - result.fitScore / 100);

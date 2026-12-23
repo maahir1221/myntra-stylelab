@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { fetchOutfits } from "@/lib/gemini/api-client";
 import { getDemoSavedOutfits, type DemoSavedOutfit } from "@/lib/gemini/client-store";
 import { formatPaise } from "@/lib/money";
 
@@ -10,10 +11,36 @@ export default function SavedOutfitsPage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    Promise.resolve().then(() => {
-      setOutfits(getDemoSavedOutfits());
+    let active = true;
+    fetchOutfits(1, 20).then((res) => {
+      if (!active) return;
+      if (res.ok) {
+        setOutfits(
+          res.data.items.map((o) => ({
+            id: o.id,
+            title: o.title,
+            occasion: o.occasion ?? "casual",
+            shareToken: o.shareToken ?? o.id,
+            totalPricePaise: o.totalPricePaise,
+            createdAt: o.createdAt,
+            items: o.items.map((i) => ({
+              slot: i.slot,
+              productId: i.product.id,
+              title: i.product.title,
+              brand: i.product.brand,
+              image: i.product.imageUrl,
+              pricePaise: i.effectivePricePaise,
+            })),
+          }))
+        );
+      } else {
+        setOutfits(getDemoSavedOutfits());
+      }
       setReady(true);
     });
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (!ready) return <div className="h-64 animate-pulse rounded-3xl bg-white/70" />;

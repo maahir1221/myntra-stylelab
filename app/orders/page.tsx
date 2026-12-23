@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  fetchOrders,
+  isUuid,
+  submitFitFeedback,
+} from "@/lib/gemini/api-client";
+import {
   getDemoOrderRecords,
   markDemoFeedbackSubmitted,
   type DemoOrderRecord,
@@ -11,14 +16,48 @@ import { formatPaise } from "@/lib/money";
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<DemoOrderRecord[]>([]);
+  const [liveMode, setLiveMode] = useState(false);
   const [ready, setReady] = useState(false);
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.resolve().then(() => {
-      setOrders(getDemoOrderRecords());
+    let active = true;
+    fetchOrders(1, 20).then((res) => {
+      if (!active) return;
+      if (res.ok) {
+        setLiveMode(true);
+        setOrders(
+          res.data.items.map((o) => ({
+            id: o.id,
+            orderNumber: o.orderNumber,
+            status: o.status,
+            subtotalPaise: o.subtotalPaise,
+            shippingPaise: o.shippingPaise,
+            totalPaise: o.totalPaise,
+            shippingName: o.shippingName,
+            placedAt: o.placedAt,
+            items: o.items.map((i) => ({
+              id: i.id,
+              productId: i.productId,
+              title: i.title,
+              brand: i.brand,
+              imageUrl: i.imageUrl,
+              sizeLabel: i.sizeLabel,
+              unitPricePaise: i.unitPricePaise,
+              quantity: i.quantity,
+              lineTotalPaise: i.lineTotalPaise,
+              feedbackSubmitted: i.feedbackSubmitted,
+            })),
+          }))
+        );
+      } else {
+        setOrders(getDemoOrderRecords());
+      }
       setReady(true);
     });
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (!ready) return <div className="h-64 animate-pulse rounded-3xl bg-white/70" />;
@@ -93,7 +132,34 @@ export default function OrdersPage() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
+                          if (liveMode && isUuid(item.id)) {
+                            const res = await submitFitFeedback({
+                              orderItemId: item.id,
+                              orderId: order.id,
+                              fitRating: "perfect",
+                              isReturnRequested: false,
+                              returnReason: "none",
+                            });
+                            if (res.ok) {
+                              setOrders((prev) =>
+                                prev.map((o) =>
+                                  o.id === order.id
+                                    ? {
+                                        ...o,
+                                        items: o.items.map((i) =>
+                                          i.id === item.id
+                                            ? { ...i, feedbackSubmitted: true }
+                                            : i
+                                        ),
+                                      }
+                                    : o
+                                )
+                              );
+                              setFeedbackNotice(`Fit feedback saved for "${item.title}".`);
+                              return;
+                            }
+                          }
                           setOrders(markDemoFeedbackSubmitted(order.id, item.id));
                           setFeedbackNotice(
                             `Demo fit feedback recorded for "${item.title}".`

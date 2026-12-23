@@ -1,21 +1,82 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  addToCart,
+  fetchProducts,
+  isUuid,
+} from "@/lib/gemini/api-client";
 import { addDemoCartEntry } from "@/lib/gemini/client-store";
-import { GEMINI_PRODUCTS, type GeminiProduct } from "@/lib/gemini/data";
+import { GEMINI_PRODUCTS, type GeminiProduct, type GeminiSlot } from "@/lib/gemini/data";
 import { formatPaise } from "@/lib/money";
+import type { ProductCategory, ProductDTO } from "@/types/domain";
+
+type CatalogueProduct = GeminiProduct & {
+  sizeIdsByLabel?: Record<string, string>;
+};
+
+const CATEGORY_TO_LABEL: Record<ProductCategory, string> = {
+  top: "Tops",
+  bottom: "Bottoms",
+  footwear: "Footwear",
+  accessory: "Accessories",
+};
+
+const CATEGORY_TO_SLOT: Record<ProductCategory, GeminiSlot> = {
+  top: "top",
+  bottom: "bottom",
+  footwear: "footwear",
+  accessory: "accessory",
+};
+
+function mapProductDto(dto: ProductDTO): CatalogueProduct {
+  const stock: Record<string, number> = {};
+  const sizeIdsByLabel: Record<string, string> = {};
+  for (const s of dto.sizes) {
+    stock[s.sizeLabel] = s.isAvailable ? s.stockQty : 0;
+    sizeIdsByLabel[s.sizeLabel] = s.id;
+  }
+  return {
+    id: dto.id,
+    name: dto.title,
+    brand: dto.brand,
+    categoryLabel: CATEGORY_TO_LABEL[dto.category],
+    backendCategory: dto.category,
+    slot: CATEGORY_TO_SLOT[dto.category],
+    occasion: dto.occasion,
+    pricePaise: dto.pricePaise,
+    fitType: dto.fitType,
+    image: dto.imageUrl,
+    rackImage: dto.imageUrl,
+    stock,
+    sizeIdsByLabel,
+  };
+}
 
 export function CatalogueClient() {
+  const [products, setProducts] = useState<CatalogueProduct[]>(GEMINI_PRODUCTS);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [occasion, setOccasion] = useState("All");
   const [size, setSize] = useState("All");
   const [maxBudget, setMaxBudget] = useState(10000);
   const [sort, setSort] = useState<"featured" | "price_asc" | "price_desc">("featured");
-  const [pdp, setPdp] = useState<GeminiProduct | null>(null);
+  const [pdp, setPdp] = useState<CatalogueProduct | null>(null);
   const [selectedSize, setSelectedSize] = useState("M");
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchProducts({ limit: 50 }).then((res) => {
+      if (active && res.ok && res.data.items.length > 0) {
+        setProducts(res.data.items.map(mapProductDto));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const categories = ["All", "Tops", "Layers", "Bottoms", "Footwear", "Accessories"];
   const occasions = ["All", "Casual", "Ethnic", "Party", "Office"];
@@ -23,7 +84,7 @@ export function CatalogueClient() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = GEMINI_PRODUCTS.filter((p) => {
+    const list = products.filter((p) => {
       if (q && !`${p.name} ${p.brand} ${p.categoryLabel} ${p.occasion}`.toLowerCase().includes(q)) {
         return false;
       }
@@ -36,9 +97,25 @@ export function CatalogueClient() {
     if (sort === "price_asc") return [...list].sort((a, b) => a.pricePaise - b.pricePaise);
     if (sort === "price_desc") return [...list].sort((a, b) => b.pricePaise - a.pricePaise);
     return list;
-  }, [search, category, occasion, size, maxBudget, sort]);
+  }, [products, search, category, occasion, size, maxBudget, sort]);
 
-  const handleAdd = (product: GeminiProduct, sizeLabel: string) => {
+  const handleAdd = async (product: CatalogueProduct, sizeLabel: string) => {
+    const productSizeId = product.sizeIdsByLabel?.[sizeLabel];
+    if (isUuid(product.id) && productSizeId && isUuid(productSizeId)) {
+      const res = await addToCart({
+        productId: product.id,
+        productSizeId,
+        quantity: 1,
+      });
+      if (res.ok) {
+        setNotice(`Added "${product.name}" (Size ${sizeLabel}) to your Bag.`);
+        return;
+      }
+      if (res.status !== 401 && res.status !== 503 && res.status !== 0) {
+        setNotice(res.message);
+        return;
+      }
+    }
     addDemoCartEntry({
       productId: product.id,
       title: product.name,
@@ -62,7 +139,7 @@ export function CatalogueClient() {
             Fashion Catalogue
           </h1>
           <p className="mt-1 text-sm text-warmgray">
-            Showing {filtered.length} of {GEMINI_PRODUCTS.length} pieces.
+            Showing {filtered.length} of {products.length} pieces.
           </p>
         </div>
         <button

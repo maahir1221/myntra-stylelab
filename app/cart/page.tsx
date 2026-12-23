@@ -3,6 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  fetchCart,
+  isUuid,
+  placeOrder,
+  removeCartItem,
+  updateCartItem,
+} from "@/lib/gemini/api-client";
+import {
   createDemoOrderFromCart,
   getDemoCartItems,
   removeDemoCartEntry,
@@ -13,24 +20,112 @@ import { formatPaise } from "@/lib/money";
 
 export default function CartPage() {
   const [items, setItems] = useState<DemoCartEntry[]>([]);
+  const [liveMode, setLiveMode] = useState(false);
   const [ready, setReady] = useState(false);
   const [name, setName] = useState("");
   const [confirmed, setConfirmed] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.resolve().then(() => {
-      setItems(getDemoCartItems());
+    let active = true;
+    fetchCart().then((res) => {
+      if (!active) return;
+      if (res.ok) {
+        setLiveMode(true);
+        setItems(
+          res.data.items.map((i) => ({
+            id: i.id,
+            productId: i.productId,
+            title: i.title,
+            brand: i.brand,
+            imageUrl: i.imageUrl,
+            sizeLabel: i.sizeLabel,
+            unitPricePaise: i.unitPricePaise,
+            quantity: i.quantity,
+            lineTotalPaise: i.lineTotalPaise,
+          }))
+        );
+      } else {
+        setItems(getDemoCartItems());
+      }
       setReady(true);
     });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const subtotalPaise = items.reduce((s, i) => s + i.lineTotalPaise, 0);
   const shippingPaise = subtotalPaise === 0 ? 0 : subtotalPaise >= 99900 ? 0 : 4900;
   const totalPaise = subtotalPaise + shippingPaise;
 
-  const handleCheckout = (e: React.FormEvent) => {
+  const handleQty = async (id: string, qty: number) => {
+    const clamped = Math.max(1, Math.min(10, qty));
+    if (liveMode && isUuid(id)) {
+      const res = await updateCartItem(id, clamped);
+      if (res.ok) {
+        setItems(
+          res.data.cart.items.map((i) => ({
+            id: i.id,
+            productId: i.productId,
+            title: i.title,
+            brand: i.brand,
+            imageUrl: i.imageUrl,
+            sizeLabel: i.sizeLabel,
+            unitPricePaise: i.unitPricePaise,
+            quantity: i.quantity,
+            lineTotalPaise: i.lineTotalPaise,
+          }))
+        );
+        return;
+      }
+    }
+    setItems(updateDemoCartQty(id, clamped));
+  };
+
+  const handleRemove = async (id: string) => {
+    if (liveMode && isUuid(id)) {
+      const res = await removeCartItem(id);
+      if (res.ok) {
+        setItems(
+          res.data.cart.items.map((i) => ({
+            id: i.id,
+            productId: i.productId,
+            title: i.title,
+            brand: i.brand,
+            imageUrl: i.imageUrl,
+            sizeLabel: i.sizeLabel,
+            unitPricePaise: i.unitPricePaise,
+            quantity: i.quantity,
+            lineTotalPaise: i.lineTotalPaise,
+          }))
+        );
+        return;
+      }
+    }
+    setItems(removeDemoCartEntry(id));
+  };
+
+  const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
+    if (liveMode) {
+      const res = await placeOrder({
+        shippingName: name.trim() || "StyleLab Customer",
+        shippingAddress: {
+          line1: "Demo Address",
+          city: "Bengaluru",
+          state: "Karnataka",
+          postalCode: "560001",
+          phone: "9876543210",
+        },
+        idempotencyKey: crypto.randomUUID(),
+      });
+      if (res.ok) {
+        setItems([]);
+        setConfirmed(res.data.order.orderNumber);
+        return;
+      }
+    }
     const order = createDemoOrderFromCart(
       items,
       name,
@@ -100,11 +195,11 @@ export default function CartPage() {
                   <p className="text-xs text-warmgray">Size {item.sizeLabel} · {formatPaise(item.unitPricePaise)}</p>
                   <div className="mt-3 flex items-center gap-3">
                     <div className="inline-flex items-center rounded-full border border-black/15 bg-stonebg/50">
-                      <button type="button" onClick={() => setItems(updateDemoCartQty(item.id, item.quantity - 1))} className="h-7 w-7 text-sm font-semibold">−</button>
+                      <button type="button" onClick={() => handleQty(item.id, item.quantity - 1)} className="h-7 w-7 text-sm font-semibold">−</button>
                       <span className="min-w-[1.8rem] text-center text-xs font-semibold">{item.quantity}</span>
-                      <button type="button" onClick={() => setItems(updateDemoCartQty(item.id, item.quantity + 1))} className="h-7 w-7 text-sm font-semibold">+</button>
+                      <button type="button" onClick={() => handleQty(item.id, item.quantity + 1)} className="h-7 w-7 text-sm font-semibold">+</button>
                     </div>
-                    <button type="button" onClick={() => setItems(removeDemoCartEntry(item.id))} className="text-xs text-warmgray underline hover:text-myntra">
+                    <button type="button" onClick={() => handleRemove(item.id)} className="text-xs text-warmgray underline hover:text-myntra">
                       Remove
                     </button>
                   </div>

@@ -2,38 +2,72 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { fetchInsights } from "@/lib/gemini/api-client";
 import { getDemoOrderRecords, getDemoSavedOutfits } from "@/lib/gemini/client-store";
 import { formatPaise } from "@/lib/money";
+import type { StoreInsightsDTO } from "@/types/domain";
 
 export default function InsightsPage() {
+  const [liveInsights, setLiveInsights] = useState<StoreInsightsDTO | null>(null);
   const [orderCount, setOrderCount] = useState(0);
   const [revenuePaise, setRevenuePaise] = useState(0);
   const [savedCount, setSavedCount] = useState(0);
 
   useEffect(() => {
-    Promise.resolve().then(() => {
-      const orders = getDemoOrderRecords();
-      const saved = getDemoSavedOutfits();
-      setOrderCount(orders.length);
-      setRevenuePaise(orders.reduce((s, o) => s + o.totalPaise, 0));
-      setSavedCount(saved.length);
+    let active = true;
+    fetchInsights({ days: 30 }).then((res) => {
+      if (!active) return;
+      if (res.ok) {
+        setLiveInsights(res.data);
+      } else {
+        const orders = getDemoOrderRecords();
+        const saved = getDemoSavedOutfits();
+        setOrderCount(orders.length);
+        setRevenuePaise(orders.reduce((s, o) => s + o.totalPaise, 0));
+        setSavedCount(saved.length);
+      }
     });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const kpis = [
-    { label: "Demo Revenue", value: formatPaise(revenuePaise || 1549400) },
-    { label: "Total Orders", value: String(orderCount || 6) },
-    { label: "Perfect Fit Rate", value: "74%" },
-    { label: "Saved Outfits", value: String(savedCount || 4) },
-  ];
+  const kpis = liveInsights
+    ? [
+        { label: "Order Value", value: formatPaise(liveInsights.overview.orderValuePaise) },
+        { label: "Total Orders", value: String(liveInsights.overview.orderCount) },
+        { label: "Units Ordered", value: String(liveInsights.overview.unitsOrdered) },
+        { label: "Feedback Count", value: String(liveInsights.overview.feedbackCount) },
+      ]
+    : [
+        { label: "Demo Revenue", value: formatPaise(revenuePaise || 1549400) },
+        { label: "Total Orders", value: String(orderCount || 6) },
+        { label: "Perfect Fit Rate", value: "74%" },
+        { label: "Saved Outfits", value: String(savedCount || 4) },
+      ];
 
-  const fitBars = [
-    { label: "Too Tight", pct: 12, color: "bg-myntra" },
-    { label: "Slightly Tight", pct: 8, color: "bg-myntra/70" },
-    { label: "Perfect Fit", pct: 64, color: "bg-obsidian" },
-    { label: "Slightly Loose", pct: 10, color: "bg-warmgray" },
-    { label: "Too Loose", pct: 6, color: "bg-warmgray/60" },
-  ];
+  const fitBars = liveInsights
+    ? liveInsights.fitDistribution.map((b, idx) => ({
+        label: b.label,
+        pct: b.percentage ?? 0,
+        color:
+          idx === 0
+            ? "bg-myntra"
+            : idx === 1
+              ? "bg-myntra/70"
+              : idx === 2
+                ? "bg-obsidian"
+                : idx === 3
+                  ? "bg-warmgray"
+                  : "bg-warmgray/60",
+      }))
+    : [
+        { label: "Too Tight", pct: 12, color: "bg-myntra" },
+        { label: "Slightly Tight", pct: 8, color: "bg-myntra/70" },
+        { label: "Perfect Fit", pct: 64, color: "bg-obsidian" },
+        { label: "Slightly Loose", pct: 10, color: "bg-warmgray" },
+        { label: "Too Loose", pct: 6, color: "bg-warmgray/60" },
+      ];
 
   return (
     <div className="space-y-8">
