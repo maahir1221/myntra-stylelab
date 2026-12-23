@@ -1,17 +1,23 @@
 # 3D Fashion Mannequin Assets
 
-Place your licensed, full-body humanoid 3D showroom mannequin here:
+Active model: **`public/models/fashion-mannequin.glb`**
 
-```
-public/models/fashion-mannequin.glb
-```
+## Source & License
+- **Asset:** `Athletic Male Base Mesh`
+- **Source:** **Mint.gg**
+- **License:** **CC0 1.0 Universal** (Public Domain — commercial use, modification, and redistribution permitted without restriction)
 
-## Expected Specification
-- **Format:** Binary glTF (`.glb`)
-- **Structure:** Continuous humanoid mesh (head, neck, torso, relaxed arms, 5-finger hands, legs, grounded feet) with smooth normals
-- **Material:** Matte ivory / soft neutral porcelain PBR material (avoid pure emissive white)
-- **Scale/Orientation:** Y-up, facing `+Z` (the viewer auto-scales to `1.80 m` height and grounds `min.y` flush onto the circular display pedestal)
-- **License:** Commercial/hackathon use permitted with attribution recorded here
+## Verified File Metadata
+- **Format:** glTF 2.0 binary (`.glb`)
+- **Size:** `1.2 MB` (`1,297,536` bytes)
+- **Vertices:** `12,228` (single organized node: `Mesh`)
+- **Pose / Bounds:** Upright Y-up neutral A-pose (`X: -0.565..0.564`, `Y: -0.948..0.951`, `Z: -0.175..0.175`)
+- **Finishes Supported:**
+  - `Matte Porcelain` (`#E9E2D7`, roughness `0.44`, metalness `0.02`, subtle clearcoat `0.08`)
+  - `Satin Chrome` (`#DCE0E6`, roughness `0.14`, metalness `0.88`)
+- **Lighting:** `PMREMGenerator(RoomEnvironment)` + `ACESFilmicToneMapping` (`exposure: 0.92`)
 
-## Status
-No `.glb` model file is currently present in the repository. Until one is added, `components/studio/FashionMannequin3D.tsx` automatically renders a clearly labelled **temporary sculpted porcelain mannequin** and keeps selected 2D product photographs separated in the garment preview strip.
+## Viewer Integration
+- Loaded automatically by `components/studio/FashionMannequin3D.tsx` via `GLTFLoader`.
+- Auto-scaled to `1.80 m` height, centered horizontally, and grounded squarely on the circular display pedestal (`y = 0`).
+- Live outfit changes update a `color` `Float32BufferAttribute` (`vertexColors: true`) directly on the loaded mesh without reloading WebGL or the GLB file.

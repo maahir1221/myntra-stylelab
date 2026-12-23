@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 export interface MannequinOutfitSwatch {
@@ -22,18 +23,116 @@ export interface FashionMannequin3DProps {
   className?: string;
 }
 
-type CameraPreset = "front" | "side" | "back";
+type CameraPreset = "front" | "threeQuarter" | "side" | "back";
+type FinishMode = "porcelain" | "chrome";
 
 const DEFAULT_MODEL_URL = "/models/fashion-mannequin.glb";
 
 const PRESET_VIEWS: Record<
   CameraPreset,
-  { pos: [number, number, number]; target: [number, number, number] }
+  { pos: [number, number, number]; target: [number, number, number]; label: string }
 > = {
-  front: { pos: [0, 1.05, 3.35], target: [0, 0.92, 0] },
-  side: { pos: [3.25, 1.05, 0.25], target: [0, 0.92, 0] },
-  back: { pos: [0, 1.05, -3.35], target: [0, 0.92, 0] },
+  front: { pos: [0, 1.05, 3.35], target: [0, 0.92, 0], label: "Front" },
+  threeQuarter: {
+    pos: [2.25, 1.12, 2.55],
+    target: [0, 0.92, 0],
+    label: "3/4 View",
+  },
+  side: { pos: [3.25, 1.05, 0.25], target: [0, 0.92, 0], label: "Side" },
+  back: { pos: [0, 1.05, -3.35], target: [0, 0.92, 0], label: "Back" },
 };
+
+const FINISH_CONFIG: Record<
+  FinishMode,
+  { baseHex: string; roughness: number; metalness: number; clearcoat: number }
+> = {
+  porcelain: {
+    baseHex: "#E9E2D7",
+    roughness: 0.44,
+    metalness: 0.02,
+    clearcoat: 0.08,
+  },
+  chrome: {
+    baseHex: "#DCE0E6",
+    roughness: 0.14,
+    metalness: 0.88,
+    clearcoat: 0.24,
+  },
+};
+
+interface CachedGlbMesh {
+  mesh: THREE.Mesh;
+  material: THREE.MeshPhysicalMaterial;
+  /** World-space normalized vertex positions (feet y=0.0, crown y=1.80, centered x/z). */
+  normPositions: Float32Array;
+}
+
+function applyZoneVertexColors(
+  cached: CachedGlbMesh[],
+  colors: Partial<Record<MannequinOutfitSwatch["slot"], string>>,
+  finishMode: FinishMode
+): void {
+  const cfg = FINISH_CONFIG[finishMode];
+  const baseColor = new THREE.Color(cfg.baseHex);
+  const footColor = colors.footwear ? new THREE.Color(colors.footwear) : null;
+  const bottomColor = colors.bottom ? new THREE.Color(colors.bottom) : null;
+  const topColor = colors.top ? new THREE.Color(colors.top) : null;
+  const layerColor = colors.layer ? new THREE.Color(colors.layer) : null;
+
+  for (const entry of cached) {
+    entry.material.roughness = cfg.roughness;
+    entry.material.metalness = cfg.metalness;
+    entry.material.clearcoat = cfg.clearcoat;
+    entry.material.needsUpdate = true;
+
+    const { normPositions, mesh } = entry;
+    const count = normPositions.length / 3;
+    const colorAttr = mesh.geometry.getAttribute(
+      "color"
+    ) as THREE.BufferAttribute | undefined;
+    const arr =
+      colorAttr && colorAttr.count === count
+        ? (colorAttr.array as Float32Array)
+        : new Float32Array(count * 3);
+
+    for (let i = 0; i < count; i++) {
+      const idx = i * 3;
+      const x = normPositions[idx];
+      const y = normPositions[idx + 1];
+      const z = normPositions[idx + 2];
+
+      let c = baseColor;
+
+      if (y <= 0.13) {
+        // Footwear zone
+        c = footColor ?? baseColor;
+      } else if (y <= 0.93) {
+        // Bottom / Trousers zone
+        c = bottomColor ?? baseColor;
+      } else if (y <= 1.46 && !(Math.abs(x) > 0.44 && y < 1.05)) {
+        // Top / Outer Layer zone (excluding outer hand tips)
+        if (topColor && layerColor) {
+          c = Math.abs(x) < 0.08 && z > 0.02 ? topColor : layerColor;
+        } else {
+          c = layerColor ?? topColor ?? baseColor;
+        }
+      } else {
+        // Head, neck, and hand tips keep base mannequin finish
+        c = baseColor;
+      }
+
+      arr[idx] = c.r;
+      arr[idx + 1] = c.g;
+      arr[idx + 2] = c.b;
+    }
+
+    if (colorAttr && colorAttr.count === count) {
+      colorAttr.needsUpdate = true;
+    } else {
+      mesh.geometry.setAttribute("color", new THREE.BufferAttribute(arr, 3));
+    }
+  }
+}
 
 function isWebGLAvailable(): boolean {
   try {
@@ -47,11 +146,37 @@ function isWebGLAvailable(): boolean {
   }
 }
 
+/** Subtle procedural linen/twill fabric weave texture so garment tints never look flat. */
+function createFabricWeaveTexture(repeatX = 10, repeatY = 10): THREE.CanvasTexture {
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#e8e8e8";
+    ctx.fillRect(0, 0, size, size);
+    for (let y = 0; y < size; y += 2) {
+      ctx.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.06)";
+      ctx.fillRect(0, y, size, 1);
+    }
+    for (let x = 0; x < size; x += 2) {
+      ctx.fillStyle = x % 4 === 0 ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.14)";
+      ctx.fillRect(x, 0, 1, size);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  return tex;
+}
+
 /**
  * Builds a continuous, anatomically proportioned 1.80m temporary matte-ivory
  * showroom mannequin (used ONLY until `public/models/fashion-mannequin.glb`
  * is provided). Uses smooth LatheGeometry & CatmullRomCurve3 lofted geometry
- * with five-finger articulated hands and grounded feet on a circular pedestal.
+ * with subtle fabric weave maps, five-finger hands, and grounded feet.
  */
 function buildTemporaryShowroomMannequin(
   colors: Partial<Record<MannequinOutfitSwatch["slot"], string>>
@@ -59,43 +184,51 @@ function buildTemporaryShowroomMannequin(
   const root = new THREE.Group();
   root.name = "TemporaryShowroomMannequin";
 
-  // Warm matte ivory porcelain — zero glowing pure white
+  const weaveTex = createFabricWeaveTexture(12, 12);
+
+  // Warm matte ivory porcelain — balanced reflections, zero overexposed white
   const porcelainMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe8e1d6,
-    roughness: 0.44,
-    metalness: 0.03,
-    clearcoat: 0.1,
-    clearcoatRoughness: 0.48,
+    color: 0xe6dfd3,
+    roughness: 0.48,
+    metalness: 0.02,
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.55,
   });
 
-  // Subtle tinted showroom overlay materials when garments are selected
+  // Subtle textured showroom overlay materials when garments are selected
   const topTint = colors.top
     ? new THREE.MeshStandardMaterial({
         color: colors.top,
-        roughness: 0.84,
-        metalness: 0.02,
+        roughness: 0.88,
+        metalness: 0.01,
+        bumpMap: weaveTex,
+        bumpScale: 0.0025,
       })
     : null;
   const layerTint = colors.layer
     ? new THREE.MeshStandardMaterial({
         color: colors.layer,
-        roughness: 0.78,
-        metalness: 0.04,
+        roughness: 0.82,
+        metalness: 0.03,
+        bumpMap: weaveTex,
+        bumpScale: 0.003,
         side: THREE.DoubleSide,
       })
     : null;
   const bottomTint = colors.bottom
     ? new THREE.MeshStandardMaterial({
         color: colors.bottom,
-        roughness: 0.88,
-        metalness: 0.02,
+        roughness: 0.9,
+        metalness: 0.01,
+        bumpMap: weaveTex,
+        bumpScale: 0.0028,
       })
     : null;
   const shoeTint = colors.footwear
     ? new THREE.MeshStandardMaterial({
         color: colors.footwear,
-        roughness: 0.48,
-        metalness: 0.08,
+        roughness: 0.52,
+        metalness: 0.06,
       })
     : null;
 
@@ -115,8 +248,10 @@ function buildTemporaryShowroomMannequin(
   const headGeo = new THREE.LatheGeometry(headPts, 48);
   const head = new THREE.Mesh(headGeo, porcelainMat);
   head.scale.set(0.88, 1.0, 1.06);
-  head.position.set(0, 1.665, 0.008);
+  // Subtle relaxed showroom contrapposto head tilt
+  head.position.set(0.004, 1.665, 0.008);
   head.rotation.x = 0.03;
+  head.rotation.y = -0.06;
   root.add(head);
 
   // Subtle abstract nose bridge & brow contour (neutral fashion display aesthetic)
@@ -182,6 +317,27 @@ function buildTemporaryShowroomMannequin(
     root.add(collar);
   }
 
+  // Smooth continuous clavicle/shoulder bridge eliminating step seam
+  const clavicle = new THREE.Mesh(
+    new THREE.SphereGeometry(0.165, 32, 20),
+    topTint ?? porcelainMat
+  );
+  clavicle.scale.set(1.22, 0.34, 0.64);
+  clavicle.position.set(0, 1.405, -0.005);
+  root.add(clavicle);
+
+  // Subtle waistband collar when bottom tint is previewed
+  if (bottomTint) {
+    const waistband = new THREE.Mesh(
+      new THREE.TorusGeometry(0.152, 0.012, 12, 42),
+      bottomTint
+    );
+    waistband.scale.set(1.16, 0.68, 1.0);
+    waistband.rotation.x = Math.PI / 2;
+    waistband.position.set(0, 0.885, 0);
+    root.add(waistband);
+  }
+
   // Optional subtle open-front outer layer shell when a layer is equipped
   if (layerTint) {
     const layerPts = [
@@ -200,6 +356,28 @@ function buildTemporaryShowroomMannequin(
     jacket.scale.set(1.2, 1.0, 0.72);
     jacket.position.set(0, 0.80, -0.003);
     root.add(jacket);
+
+    // Structured collar & lapels aligned smoothly to shoulders
+    const jacketCollar = new THREE.Mesh(
+      new THREE.TorusGeometry(0.072, 0.014, 12, 36, Math.PI * 1.45),
+      layerTint
+    );
+    jacketCollar.rotation.x = Math.PI / 2 + 0.14;
+    jacketCollar.rotation.z = Math.PI * 0.78;
+    jacketCollar.position.set(0, 1.468, -0.01);
+    root.add(jacketCollar);
+
+    ([-1, 1] as const).forEach((s) => {
+      const lapel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.042, 0.28, 0.014),
+        layerTint
+      );
+      lapel.position.set(s * 0.068, 1.29, 0.105);
+      lapel.rotation.z = -s * 0.16;
+      lapel.rotation.y = -s * 0.22;
+      lapel.rotation.x = -0.08;
+      root.add(lapel);
+    });
   }
 
   // 3. Relaxed continuous arms (deltoid → upper arm → elbow → forearm → wrist) + 5-finger hands
@@ -373,10 +551,22 @@ export function FashionMannequin3D({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const glbMeshesRef = useRef<CachedGlbMesh[]>([]);
+  const lerpGoalRef = useRef<{
+    pos: THREE.Vector3;
+    target: THREE.Vector3;
+  } | null>(null);
+  const latestColorsRef = useRef<
+    Partial<Record<MannequinOutfitSwatch["slot"], string>>
+  >({});
+  const latestFinishRef = useRef<FinishMode>("porcelain");
+  const autoRotateRef = useRef<boolean>(false);
+
   const [status, setStatus] = useState<"loading" | "glb" | "temporary" | "nowebgl">(
     "loading"
   );
   const [activePreset, setActivePreset] = useState<CameraPreset>("front");
+  const [finishMode, setFinishMode] = useState<FinishMode>("porcelain");
   const [autoRotate, setAutoRotate] = useState<boolean>(false);
 
   const colorMap: Partial<Record<MannequinOutfitSwatch["slot"], string>> = {};
@@ -384,6 +574,20 @@ export function FashionMannequin3D({
     if (item.colorHex) colorMap[item.slot] = item.colorHex;
   }
   const colorSignature = JSON.stringify(colorMap);
+
+  useEffect(() => {
+    latestColorsRef.current = JSON.parse(colorSignature) as Partial<
+      Record<MannequinOutfitSwatch["slot"], string>
+    >;
+    latestFinishRef.current = finishMode;
+    if (glbMeshesRef.current.length > 0) {
+      applyZoneVertexColors(
+        glbMeshesRef.current,
+        latestColorsRef.current,
+        finishMode
+      );
+    }
+  }, [colorSignature, finishMode]);
 
   useEffect(() => {
     const prefersReduced =
@@ -395,6 +599,7 @@ export function FashionMannequin3D({
   }, []);
 
   useEffect(() => {
+    autoRotateRef.current = autoRotate;
     if (controlsRef.current) {
       controlsRef.current.autoRotate = autoRotate;
     }
@@ -427,17 +632,25 @@ export function FashionMannequin3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 0.92;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     host.innerHTML = "";
     host.appendChild(renderer.domElement);
 
+    // Real PMREM soft-box showroom environment map (natural matte porcelain reflections)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envTarget = pmrem.fromScene(roomEnv, 0.04);
+    scene.environment = envTarget.texture;
+    roomEnv.dispose();
+    pmrem.dispose();
+
     // Showroom studio lighting — balanced, soft, zero overexposure
-    const hemi = new THREE.HemisphereLight(0xfffaf2, 0xc9bfb2, 0.85);
+    const hemi = new THREE.HemisphereLight(0xfffaf2, 0xc2b7a8, 0.65);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff6ea, 1.12);
+    const keyLight = new THREE.DirectionalLight(0xfff4e6, 0.98);
     keyLight.position.set(2.8, 4.6, 3.6);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -504,8 +717,12 @@ export function FashionMannequin3D({
     controls.minPolarAngle = 0.25;
     controls.maxPolarAngle = Math.PI / 2 - 0.03;
     controls.autoRotateSpeed = 1.25;
-    controls.autoRotate = autoRotate;
+    controls.autoRotate = autoRotateRef.current;
     controls.update();
+    controls.addEventListener("start", () => {
+      // Cancel preset lerp immediately when the user starts dragging/zooming
+      lerpGoalRef.current = null;
+    });
     controlsRef.current = controls;
 
     // Container for active figure (either loaded GLB or temporary sculpted fallback)
@@ -516,11 +733,8 @@ export function FashionMannequin3D({
       while (figureSlot.children.length > 0) {
         figureSlot.remove(figureSlot.children[0]);
       }
+      glbMeshesRef.current = [];
     };
-
-    const parsedColors = JSON.parse(colorSignature) as Partial<
-      Record<MannequinOutfitSwatch["slot"], string>
-    >;
 
     let disposed = false;
     const loader = new GLTFLoader();
@@ -544,25 +758,60 @@ export function FashionMannequin3D({
         model.position.x -= center.x;
         model.position.z -= center.z;
         model.position.y -= scaledBox.min.y;
+        model.updateMatrixWorld(true);
+
+        const cfg = FINISH_CONFIG[latestFinishRef.current];
+        const cached: CachedGlbMesh[] = [];
+        const tmpVec = new THREE.Vector3();
 
         model.traverse((node) => {
           if (node instanceof THREE.Mesh) {
+            if (!node.geometry.attributes.normal) {
+              node.geometry.computeVertexNormals();
+            }
+            const posAttr = node.geometry.getAttribute("position");
+            const normPositions = new Float32Array(posAttr.count * 3);
+            for (let i = 0; i < posAttr.count; i++) {
+              tmpVec
+                .fromBufferAttribute(posAttr, i)
+                .applyMatrix4(node.matrixWorld);
+              normPositions[i * 3] = tmpVec.x;
+              normPositions[i * 3 + 1] = tmpVec.y;
+              normPositions[i * 3 + 2] = tmpVec.z;
+            }
+
+            const mat = new THREE.MeshPhysicalMaterial({
+              color: 0xffffff,
+              vertexColors: true,
+              roughness: cfg.roughness,
+              metalness: cfg.metalness,
+              clearcoat: cfg.clearcoat,
+              clearcoatRoughness: 0.52,
+              envMapIntensity: 0.85,
+            });
+            node.material = mat;
             node.castShadow = true;
             node.receiveShadow = true;
+            cached.push({ mesh: node, material: mat, normPositions });
           }
         });
 
         clearSlot();
+        glbMeshesRef.current = cached;
+        applyZoneVertexColors(
+          cached,
+          latestColorsRef.current,
+          latestFinishRef.current
+        );
         figureSlot.add(model);
         setStatus("glb");
       },
       undefined,
       () => {
         if (disposed) return;
-        // Real GLB asset is not yet placed at /models/fashion-mannequin.glb:
-        // render the clearly labelled temporary sculpted matte-ivory mannequin.
+        // Fallback ONLY if GLB fails to load
         clearSlot();
-        figureSlot.add(buildTemporaryShowroomMannequin(parsedColors));
+        figureSlot.add(buildTemporaryShowroomMannequin(latestColorsRef.current));
         setStatus("temporary");
       }
     );
@@ -582,6 +831,19 @@ export function FashionMannequin3D({
     const animate = () => {
       if (disposed) return;
       rafId = requestAnimationFrame(animate);
+      const goal = lerpGoalRef.current;
+      if (goal) {
+        camera.position.lerp(goal.pos, 0.12);
+        controls.target.lerp(goal.target, 0.12);
+        if (
+          camera.position.distanceTo(goal.pos) < 0.01 &&
+          controls.target.distanceTo(goal.target) < 0.01
+        ) {
+          camera.position.copy(goal.pos);
+          controls.target.copy(goal.target);
+          lerpGoalRef.current = null;
+        }
+      }
       controls.update();
       renderer.render(scene, camera);
     };
@@ -592,22 +854,21 @@ export function FashionMannequin3D({
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onResize);
       controls.dispose();
+      envTarget.dispose();
       renderer.dispose();
+      glbMeshesRef.current = [];
       controlsRef.current = null;
       cameraRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modelUrl, colorSignature]);
+  }, [modelUrl]);
 
   const applyPreset = (preset: CameraPreset) => {
     setActivePreset(preset);
     setAutoRotate(false);
-    const cam = cameraRef.current;
-    const ctrl = controlsRef.current;
-    if (!cam || !ctrl) return;
-    cam.position.set(...PRESET_VIEWS[preset].pos);
-    ctrl.target.set(...PRESET_VIEWS[preset].target);
-    ctrl.update();
+    lerpGoalRef.current = {
+      pos: new THREE.Vector3(...PRESET_VIEWS[preset].pos),
+      target: new THREE.Vector3(...PRESET_VIEWS[preset].target),
+    };
   };
 
   const handleReset = () => {
@@ -675,24 +936,38 @@ export function FashionMannequin3D({
 
         {/* Camera Controls Bar */}
         <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-full border border-black/10 bg-obsidian/90 p-1.5 text-[11px] text-white shadow-xl backdrop-blur-md">
-          {(["front", "side", "back"] as const).map((preset) => (
+          {(["front", "threeQuarter", "side", "back"] as const).map((preset) => (
             <button
               key={preset}
               type="button"
               onClick={() => applyPreset(preset)}
-              className={`rounded-full px-3 py-1 font-semibold capitalize transition-colors ${
+              className={`whitespace-nowrap rounded-full px-3 py-1 font-semibold transition-colors ${
                 activePreset === preset
                   ? "bg-white text-obsidian"
                   : "text-white/80 hover:bg-white/15"
               }`}
             >
-              {preset}
+              {PRESET_VIEWS[preset].label}
             </button>
           ))}
           <button
             type="button"
+            onClick={() =>
+              setFinishMode((m) => (m === "porcelain" ? "chrome" : "porcelain"))
+            }
+            className={`whitespace-nowrap rounded-full px-3 py-1 font-semibold transition-colors ${
+              finishMode === "chrome"
+                ? "bg-[#DCE0E6] text-obsidian"
+                : "text-white/80 hover:bg-white/15"
+            }`}
+            title="Toggle Matte Porcelain / Satin Chrome finish"
+          >
+            {finishMode === "porcelain" ? "Chrome" : "Matte"}
+          </button>
+          <button
+            type="button"
             onClick={() => setAutoRotate((v) => !v)}
-            className={`rounded-full px-3 py-1 font-semibold transition-colors ${
+            className={`whitespace-nowrap rounded-full px-3 py-1 font-semibold transition-colors ${
               autoRotate
                 ? "bg-myntra text-white"
                 : "text-white/80 hover:bg-white/15"
@@ -703,7 +978,7 @@ export function FashionMannequin3D({
           <button
             type="button"
             onClick={handleReset}
-            className="rounded-full px-2.5 py-1 text-white/80 transition-colors hover:bg-white/15"
+            className="whitespace-nowrap rounded-full px-2.5 py-1 text-white/80 transition-colors hover:bg-white/15"
             title="Reset camera"
           >
             Reset
@@ -715,13 +990,11 @@ export function FashionMannequin3D({
       <div className="border-t border-black/10 bg-white/80 px-4 py-3 backdrop-blur-sm sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-warmgray">
           <span>
-            Drag to rotate 360° · Scroll/pinch to zoom · Full-body display
+            Color-mapped 3D preview · 2D garment reference
           </span>
-          {status === "temporary" && (
-            <span className="text-[10px] font-medium text-obsidian/70">
-              Add a licensed GLB at <code>/models/fashion-mannequin.glb</code> for final mesh
-            </span>
-          )}
+          <span className="text-[10px] font-medium text-obsidian/70">
+            Drag to rotate 360° · Scroll/pinch to zoom
+          </span>
         </div>
 
         {equippedItems.length > 0 && (
