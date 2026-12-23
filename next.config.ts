@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/stylelab.html" },
+      ],
+    };
+  },
 };
 
 export default nextConfig;
