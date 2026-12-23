@@ -96,7 +96,7 @@ export default function OrdersPage() {
                         onClick={() => {
                           setOrders(markDemoFeedbackSubmitted(order.id, item.id));
                           setFeedbackNotice(
-                            `Demo fit feedback recorded for "${item.title}" (live backend uses POST /api/feedback).`
+                            `Demo fit feedback recorded for "${item.title}".`
                           );
                         }}
                         className="rounded-full border border-myntra px-4 py-1.5 text-xs font-semibold text-myntra hover:bg-myntra hover:text-white"

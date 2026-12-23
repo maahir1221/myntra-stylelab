@@ -62,7 +62,7 @@ export function CatalogueClient() {
             Fashion Catalogue
           </h1>
           <p className="mt-1 text-sm text-warmgray">
-            Showing {filtered.length} of {GEMINI_PRODUCTS.length} pieces · Demo preview (live backend connects via <code className="text-obsidian">GET /api/products</code>).
+            Showing {filtered.length} of {GEMINI_PRODUCTS.length} pieces.
           </p>
         </div>
         <button

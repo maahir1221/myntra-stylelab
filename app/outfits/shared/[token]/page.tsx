@@ -12,8 +12,7 @@ async function SharedContent({ params }: { params: Promise<{ token: string }> })
         Look Token: {token}
       </h1>
       <p className="mt-3 text-xs text-warmgray">
-        Connect hosted Supabase to fetch live shared outfits from{" "}
-        <code className="text-obsidian">GET /api/outfits/shared/{token}</code>.
+        This shared look link is ready to preview.
       </p>
       <Link
         href="/studio"

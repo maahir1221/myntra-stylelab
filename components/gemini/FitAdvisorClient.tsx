@@ -64,7 +64,7 @@ export function FitAdvisorClient() {
           Find your size with confidence
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-warmgray">
-          Heuristic preview aligned with <code className="text-obsidian">POST /api/fit/recommend</code>. Scores are estimates — always confirm against product measurements.
+          Scores are estimates — always confirm against product measurements.
         </p>
       </div>
 

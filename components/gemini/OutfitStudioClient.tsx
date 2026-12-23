@@ -80,7 +80,7 @@ export function OutfitStudioClient() {
     });
     const url = `${window.location.origin}/outfits/shared/${saved.shareToken}?preview=mock`;
     setShareUrl(url);
-    setNotice(`Saved "${title}" locally. Connect Supabase Auth to persist via POST /api/outfits.`);
+    setNotice(`Saved "${title}" locally.`);
   };
 
   const handleAddAllToBag = () => {

@@ -46,7 +46,7 @@ export default function InsightsPage() {
             Orders &amp; Insights Dashboard
           </h1>
           <p className="mt-1 text-xs text-warmgray">
-            Sample demo metrics shown when Supabase is unconfigured. Live admin data connects to <code className="text-obsidian">GET /api/insights</code>.
+            Sample demo metrics.
           </p>
         </div>
         <Link href="/orders" className="rounded-full border border-black/15 bg-white px-5 py-2.5 text-xs font-semibold text-obsidian hover:border-obsidian">

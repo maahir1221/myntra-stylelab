@@ -64,7 +64,7 @@ export default function CartPage() {
           </p>
           <h2 className="mt-2 font-serif text-3xl text-obsidian">{confirmed}</h2>
           <p className="mt-2 text-xs text-warmgray">
-            Mock order saved locally in your browser (connect Supabase Auth for live <code className="text-obsidian">POST /api/orders</code>).
+            Mock order saved locally in your browser.
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link href="/orders" className="rounded-full bg-obsidian px-6 py-2.5 text-xs font-semibold text-white hover:bg-myntra">
