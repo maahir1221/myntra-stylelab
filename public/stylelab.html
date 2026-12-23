@@ -2215,17 +2215,17 @@
       const orbR = document.getElementById('ambientOrbRight');
 
       let isDown = false;
+      let hasCapture = false;
       let startX = 0;
       let startOffset = 0;
       let moved = false;
 
       viewport.addEventListener('pointerdown', (e) => {
         isDown = true;
+        hasCapture = false;
         moved = false;
         startX = e.clientX;
         startOffset = state.floorOffsetPx;
-        track.classList.add('is-dragging');
-        viewport.setPointerCapture(e.pointerId);
       });
 
       viewport.addEventListener('pointermove', (e) => {
@@ -2242,7 +2242,17 @@
         }
 
         const dx = e.clientX - startX;
-        if (Math.abs(dx) > 6) moved = true;
+        if (!moved && Math.abs(dx) > 6) {
+          moved = true;
+          track.classList.add('is-dragging');
+          if (!hasCapture) {
+            try {
+              viewport.setPointerCapture(e.pointerId);
+              hasCapture = true;
+            } catch (_) {}
+          }
+        }
+        if (!moved) return;
         const nextOffset = Math.max(-520, Math.min(520, startOffset + dx));
         state.floorOffsetPx = nextOffset;
         track.style.transform = `translate3d(${nextOffset}px, 0, 0)`;
@@ -2257,10 +2267,14 @@
         }
       });
 
-      const endFloorDrag = () => {
+      const endFloorDrag = (e) => {
         if (!isDown) return;
         isDown = false;
         track.classList.remove('is-dragging');
+        if (hasCapture && e && e.pointerId != null) {
+          try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        hasCapture = false;
         if (moved) {
           track.querySelectorAll('[data-floor-index]').forEach(el => {
             el.dataset.justDragged = 'true';
