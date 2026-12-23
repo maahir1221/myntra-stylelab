@@ -35,15 +35,16 @@ export function GeminiNavbar() {
         {/* Brand */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-myntra"
+          aria-label="StyleLab / Myntra Home"
+          className="flex shrink-0 items-baseline gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-myntra"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-obsidian font-serif text-base font-semibold text-white">
-            S
+          <span className="font-display text-lg uppercase leading-none tracking-[0.04em] sm:text-xl">
+            <span className="text-[#2E1A3E]">STYLE</span>
+            <span className="text-[#B84A71]">LAB</span>
           </span>
-          <span className="leading-tight">
-            <span className="block font-serif text-lg font-medium tracking-tight text-obsidian">
-              Myntra <span className="italic text-myntra">StyleLab</span>
-            </span>
+          <span className="hidden items-baseline gap-2 text-[11px] font-medium uppercase leading-none tracking-[0.22em] text-[#5E5A58] sm:inline-flex">
+            <span aria-hidden="true">/</span>
+            <span>MYNTRA</span>
           </span>
         </Link>
 

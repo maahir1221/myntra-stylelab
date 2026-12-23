@@ -48,8 +48,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <footer className="border-t border-black/10 bg-stonebg/80 py-8 backdrop-blur-sm">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 text-xs text-warmgray sm:flex-row">
-            <p className="font-serif text-base font-medium text-obsidian">
-              Myntra <span className="italic text-myntra">StyleLab</span>
+            <p className="inline-flex items-baseline gap-2">
+              <span className="font-display text-sm uppercase tracking-[0.04em]">
+                <span className="text-[#2E1A3E]">STYLE</span>
+                <span className="text-[#B84A71]">LAB</span>
+              </span>
+              <span className="inline-flex items-baseline gap-1.5 text-[10px] font-medium uppercase tracking-[0.22em] text-[#5E5A58]">
+                <span aria-hidden="true">/</span>
+                <span>MYNTRA</span>
+              </span>
             </p>
             <p>
               Runway Studio · Outfit Builder · Smart Fit Advisor · Store Insights
